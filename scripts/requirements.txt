@@ -1,0 +1,24 @@
+# Cuerex helper script dependencies (Python 3.10+)
+#
+# SYSTEM DEPENDENCY: ffmpeg must be installed and on PATH.
+#   macOS:  brew install ffmpeg
+#   Debian: sudo apt-get install ffmpeg
+# detect_vad.py and (indirectly) transcribe.py rely on it to extract audio.
+
+# --- Transcription (transcribe.py) -------------------------------------------
+faster-whisper>=1.0.0,<2.0.0       # local Whisper (large-v3) inference
+assemblyai>=0.30.0,<1.0.0          # cloud diarization path (--diarize)
+
+# --- Voice activity detection (detect_vad.py) --------------------------------
+# Silero VAD is loaded via torch.hub ('snakers4/silero-vad'); torch+torchaudio
+# are the only hard requirements. The standalone pip package is optional.
+torch>=2.1.0,<3.0.0
+torchaudio>=2.1.0,<3.0.0
+silero-vad>=5.1,<6.0               # optional convenience wrapper; torch.hub also works
+
+# --- Image generation (generate_images.py) -----------------------------------
+google-genai>=0.3.0,<2.0.0         # Gemini image generation
+
+# --- Shared audio / numeric --------------------------------------------------
+soundfile>=0.12.1,<1.0.0
+numpy>=1.24,<3.0

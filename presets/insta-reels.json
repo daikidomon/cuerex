@@ -1,0 +1,16 @@
+{
+  "id": "insta-reels",
+  "label": "Instagram Reels（縦・9:16）",
+  "description": "Punchy vertical short-form for Reels/Shorts. Centered captions kept clear of the platform UI safe areas, larger text, fast char-by-char reveal.",
+  "format": "9:16",
+  "fps": 30,
+  "theme": {
+    "telopDefaultTemplate": "whiteBlueV2",
+    "telopDefaultAnimation": "charByChar",
+    "telopFontScale": 1.15,
+    "telopPosition": "center",
+    "safeArea": { "top": 0.14, "bottom": 0.20 },
+    "segmentHeader": { "style": "chip" }
+  },
+  "pacing": { "maxTelopChars": 16 }
+}

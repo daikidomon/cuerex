@@ -1,0 +1,363 @@
+# Cuerex — Architecture & Data Contract
+
+Cuerex is a Claude Code plugin that turns a raw talking-head video into a
+finished MP4 through 8 chained skills. The product contract is a set of
+TypeScript data files that a Remotion project reads. Skills produce data; the
+Remotion composition consumes it. **Skills never mutate the source video** —
+all cuts/telops/images/SE are expressed as data and composited at render time,
+so every step is re-doable.
+
+## The 8 skills (run in order)
+
+| # | Skill | Slash | Output |
+|---|-------|-------|--------|
+| 1 | Init | `/cuerex-init` | Remotion project + `project-config.json` |
+| 2 | Transcribe | `/cuerex-transcribe` | `transcript.json` (local Whisper large-v3) |
+| 3 | Transcript fix | `/cuerex-transcript-fix` | `transcript_fixed.json` + grows `typo_dict.json` |
+| 4 | Cut | `/cuerex-cut` | `src/data/cutData.ts` (VAD + LLM) |
+| 5 | Subtitles | `/cuerex-subtitles` | `src/data/telopData.ts` (+ `segmentTitleData.ts`) |
+| 6 | Image gen | `/cuerex-image-gen` | `src/data/insertImageData.ts` + `public/images/*` (Gemini) |
+| 6b | Clip gen (optional) | `/cuerex-clip-gen` | `src/data/insertClipData.ts` + `public/clips/*` (HyperFrames) |
+| 7 | SE | `/cuerex-se` | `src/data/seData.ts` |
+| 8 | Render | `/cuerex-render` | `npm run dev` (Studio) / `npx remotion render` → MP4 |
+
+> Clip gen is an optional renderer-agnostic add-on: HeyGen **HyperFrames** turns
+> plain HTML into MP4 motion clips that Remotion composites just like still
+> images. Use it only where motion adds value; otherwise `/cuerex-image-gen`
+> (stills) is enough.
+
+## Remotion project layout (created by Init from `templates/remotion/`)
+
+```
+<project>/
+  package.json
+  remotion.config.ts
+  tsconfig.json
+  project-config.json
+  typo_dict.json                  # asset, grows over time
+  transcript.json                 # from transcribe
+  transcript_fixed.json           # from transcript-fix
+  transcript_corrections.json     # correction history (feeds typo_dict)
+  clipgen/                        # HyperFrames project (HTML compositions), optional
+  out/                            # versioned renders (created by render skill)
+    v1/
+      final_v1.mp4                # the exported video
+      data/*.ts                   # snapshot of data files at render time
+      project-config.json         # + transcript_fixed.json snapshot
+      manifest.json               # version, timestamp, snapshotted files
+    v2/ ...
+  public/
+    source/input.mp4
+    images/                       # Gemini output
+    clips/                        # HyperFrames MP4 output, optional
+    se/                           # SE library (*.mp3/wav)
+    bgm/
+  src/
+    index.ts                      # registerRoot
+    Root.tsx                      # <Composition Cuerex> + <Composition ThumbnailCard>
+    CuerexVideo.tsx               # layer composite
+    ThumbnailCard.tsx             # still title/thumbnail card (remotion still)
+    config.ts                     # loads project-config.json, format/source/editMode/clips
+    timeline.ts                   # source-time <-> edited-time mapping (uses cutData)
+    data/
+      cutData.ts
+      compositionData.ts          # which source in which box, over time (editMode)
+      telopData.ts
+      segmentTitleData.ts
+      insertImageData.ts
+      insertClipData.ts
+      seData.ts
+      bgmData.ts
+      thumbnailData.ts            # ThumbnailCard content (title/subtitle/bg/accent)
+    layers/
+      CompositionLayer.tsx        # main/sub composited per compositionData (video, muted)
+      InsertImageLayer.tsx
+      InsertClipLayer.tsx
+      TelopLayer.tsx
+      SegmentTitleLayer.tsx
+      AudioTrackLayer.tsx         # the chosen audioTrack (main/sub/external)
+      BgmLayer.tsx
+      SeLayer.tsx
+    telop/
+      templates.tsx               # 7 telop styles (registry)
+      animations.ts               # 9 animations (interpolation helpers)
+```
+
+## Format presets (`src/config.ts`)
+
+`project-config.json.format` is one of `"16:9" | "9:16" | "1:1"`.
+
+| format | width | height | label |
+|--------|-------|--------|-------|
+| 16:9 | 1920 | 1080 | YouTube (横) |
+| 9:16 | 1080 | 1920 | Shorts/Reels (縦) |
+| 1:1  | 1080 | 1080 | Instagram (正方形) |
+
+fps default 30. Telop font sizes and image aspect ratio derive from format.
+
+## Presets (`presets/*.json`, bundled with the plugin)
+
+A **preset** is a use-case-optimized bundle of defaults — there is still **one**
+Remotion template; a preset layers on top of it as *data*. Each preset sets the
+`format`/`fps` plus a `theme` (caption defaults, `telopFontScale`,
+`telopPosition`, `safeArea`) and `pacing` hints. `/cuerex-init` lists the
+presets, lets the user pick one, and merges its values into the new project's
+`project-config.json` (recording the `preset` id).
+
+| id | use case | format | gist |
+|----|----------|--------|------|
+| `biz-youtube` | business/edu YouTube | 16:9 | lower-third captions, calm palette, more text |
+| `insta-reels` | Reels/Shorts | 9:16 | centered captions inside UI safe areas, big text, fast reveal |
+| `square-feed` | square feed post | 1:1 | centered captions, neutral middle-ground |
+
+`src/config.ts` folds `theme` over a `DEFAULT_THEME`, so a project with no
+preset/theme renders exactly as before. `TelopLayer` reads `telopPosition` +
+`safeArea` for placement; `SegmentTitleLayer` reads `safeArea.top`;
+`baseFontSize` includes `telopFontScale`. `theme.telopDefault*` and
+`pacing.maxTelopChars` steer the `/cuerex-subtitles` skill. Presets are
+official/plugin-bundled; add one by dropping a new `presets/<id>.json`
+(`/cuerex-init` discovers it). See `presets/README.md` for the schema.
+
+## Data file contracts (TypeScript)
+
+### project-config.json
+```jsonc
+{
+  "projectName": "string",
+  "format": "16:9",
+  "fps": 30,
+  "language": "ja",
+  "whisperModel": "large-v3",
+  "speakerDiarization": false,  // true => AssemblyAI path
+
+  // Source model + edit mode (see ## Edit modes). Legacy `sourceVideo` is still
+  // accepted and maps to sources.main with editMode "solo".
+  "editMode": "compose",         // "solo" | "compose"
+  "sources": {
+    "main":  "public/source/main.mp4",      // 動画1 (required)
+    "sub":   "public/source/sub.mp4",       // 動画2 (compose; optional)
+    "audio": "public/source/narration.wav"  // 音声 (optional external track)
+  },
+  "sync":  { "subOffsetSec": 0, "audioOffsetSec": 0 }, // align to main clock
+  "audioTrack": "sub",           // "audio" | "main" | "sub" (which audio plays)
+  "modeParams": { "pip": { "position": "bottomRight", "widthPct": 0.28 } },
+
+  // Base-timeline clip registry (id -> file). Lets the base track be an ordered
+  // sequence of clips (concatenation). Omitted => one clip "main" from
+  // sources.main. A clip may be an "image" (a static card, e.g. a thumbnail).
+  // See ## Clip sequence.
+  "clips": [
+    { "id": "thumb", "src": "public/source/thumbnail.png", "type": "image", "durationSec": 2.5 },
+    { "id": "001", "src": "public/source/001.mp4" },           // type defaults to "video"
+    { "id": "002", "src": "public/source/002.mp4" }
+  ],
+
+  // Optional, injected by the chosen preset (see ## Presets). Omitted =>
+  // src/config.ts DEFAULT_THEME applies, so older projects still render.
+  "preset": "insta-reels",
+  "theme": {
+    "telopDefaultTemplate": "whiteBlueV2",   // TelopTemplate
+    "telopDefaultAnimation": "charByChar",   // TelopAnimation
+    "telopFontScale": 1.15,                  // multiplier on baseFontSize
+    "telopPosition": "center",               // "center" | "lowerThird"
+    "safeArea": { "top": 0.14, "bottom": 0.20 }, // fraction of height kept clear
+    "segmentHeader": { "style": "chip" }     // scene-header style: "bar"|"chip"|"pill"
+  },
+  "pacing": { "maxTelopChars": 16 }          // subtitles-skill hint
+}
+```
+
+### transcript.json / transcript_fixed.json
+```ts
+interface TranscriptWord { word: string; start: number; end: number }
+interface TranscriptSegment {
+  id: number; start: number; end: number; text: string;
+  words?: TranscriptWord[];
+}
+interface Transcript {
+  language: string; duration: number; segments: TranscriptSegment[];
+}
+```
+All times are **source-video seconds**.
+
+### typo_dict.json
+```jsonc
+{ "クロードコード": "ClaudeCode", "ヘイジェン": "Heygen" }  // wrong -> right
+```
+
+### transcript_corrections.json
+```ts
+interface Correction { from: string; to: string; reason: string; source: "dict" | "llm"; at: string /* ISO */ }
+type CorrectionLog = Correction[]
+```
+
+### src/data/cutData.ts
+Kept segments; edited timeline = their concatenation in array order. `clipId`
+names which clip (from project-config `clips`) the segment comes from; omit it
+for a single-source project (defaults to `"main"`). Times are clip-local source
+seconds. Segments from different clips, concatenated, = a multi-clip timeline
+(see ## Clip sequence).
+```ts
+export interface KeepSegment { clipId?: string; sourceStart: number; sourceEnd: number; reason?: string }
+export const cutData: KeepSegment[];
+```
+
+### src/data/compositionData.ts
+Which source appears in which box, over time (set by the edit mode). Times are
+**edited-timeline seconds**. Empty => `main` full for the whole timeline (legacy
+single-source behavior). See ## Edit modes.
+```ts
+export type Slot = "main" | "sub";
+export type Box = "full" | "pip" | "leftHalf" | "rightHalf";
+export interface Region {
+  source: Slot; box: Box;
+  rect?: { xPct: number; yPct: number; wPct: number; hPct: number }; // 0..1 override
+  fit?: "cover" | "contain"; radiusPx?: number; borderPx?: number;
+}
+export interface CompositionSegment { id: string; start: number; end: number; regions: Region[] }
+export const compositionData: CompositionSegment[];
+```
+
+### src/data/telopData.ts
+Times in **edited-timeline seconds**.
+```ts
+export type TelopTemplate =
+  | "whiteBlue" | "whiteBlueV2"          // main
+  | "red" | "orangeGradient"             // emphasis
+  | "blackOnWhite" | "cruelNavy" | "purpleGradient"; // negative
+export type TelopAnimation =
+  | "none" | "slideIn" | "fadeOnly" | "slideFromLeft"
+  | "fadeBlurFromBottom" | "slideLeftFadeBlur"
+  | "fadeFromRight" | "fadeFromLeft" | "charByChar";
+export interface Telop {
+  id: string; start: number; end: number; text: string;
+  template: TelopTemplate; animation: TelopAnimation;
+}
+export const telopData: Telop[];
+```
+
+### src/data/segmentTitleData.ts
+```ts
+export interface SegmentTitle { id: string; start: number; end: number; text: string }
+export const segmentTitleData: SegmentTitle[];
+```
+
+### src/data/insertImageData.ts
+```ts
+export interface InsertImage {
+  id: string; start: number; end: number; src: string; // public/images/...
+  widthPct: number;        // 0..1 of composition width
+  position: "center" | "top" | "bottom" | "topRight" | "bottomRight";
+  animation?: TelopAnimation;
+}
+export const insertImageData: InsertImage[];
+```
+
+### src/data/insertClipData.ts
+HTML-generated motion clips (HyperFrames). Times in **edited-timeline seconds**.
+```ts
+export interface InsertClip {
+  id: string; start: number; end: number; src: string; // public/clips/...
+  widthPct: number;        // 0..1 of composition width; ignored when fullscreen
+  position: "center" | "top" | "bottom" | "topRight" | "bottomRight" | "fullscreen";
+  animation?: TelopAnimation;
+  muted?: boolean;         // default true
+}
+export const insertClipData: InsertClip[];
+```
+
+### src/data/seData.ts
+```ts
+export interface Se { id: string; at: number; src: string; volume?: number } // public/se/...
+export const seData: Se[];
+```
+
+### src/data/bgmData.ts
+```ts
+export interface Bgm { src: string; volume: number; start: number } // public/bgm/...
+export const bgmData: Bgm[];
+```
+
+## Layer z-order (back → front)
+1. CompositionLayer (sources main/sub composited per `compositionData`,
+   time-warped by `cutData`; **video muted** — audio is separate)
+2. InsertImageLayer
+3. InsertClipLayer (HyperFrames motion clips; optional)
+4. TelopLayer
+5. SegmentTitleLayer
+6. AudioTrackLayer (the chosen `audioTrack`: external `audio` / `sub` / `main`,
+   time-warped by `cutData`)
+7. BgmLayer (audio)
+8. SeLayer (audio, top)
+
+## Edit modes (`editmodes/*.json`, bundled with the plugin)
+
+A third axis alongside `format` (dimensions) and `preset` (styling): the
+**edit mode** decides the *source structure* and *how the sources composite*.
+The single `sourceVideo` generalizes to three slots — `main` (動画1), `sub`
+(動画2), `audio` (音声 / narration) — aligned to the **main** clock via `sync`
+offsets (`fileTime = master − offset`). Which audio plays is `audioTrack`
+(`audio`/`sub`/`main`); the videos are muted and `AudioTrackLayer` plays the one
+track. All modes emit the same `compositionData`, so the renderer and the editor
+refinement layer are shared; a new mode is just a new first-draft generator.
+
+| mode | sources | gist |
+|------|---------|------|
+| `solo` | main | one video, full frame, main audio (legacy default) |
+| `compose` | main (+sub +audio) | main full + sub persistent pip + one audio track |
+
+`/cuerex-init` lists `editmodes/*.json` and writes `editMode`/`sources`/`sync`/
+`audioTrack`/`modeParams`. `/cuerex-compose` generates `compositionData` for
+compose (one full-duration segment: main full + sub pip). No `compositionData`
+=> `CompositionLayer` renders `main` full (legacy behavior), so older projects
+render unchanged. Future modes (`screencast`, `vlog`, `dualcam`) reuse this. See
+`docs/COMPOSE_DESIGN.md` and `editmodes/README.md`.
+
+## Clip sequence (multi-clip base timeline)
+
+Orthogonal to edit mode: the **base track can be an ordered sequence of clips**,
+so multiple videos are concatenated / reordered / trimmed / replaced — all as
+data. The whole generalization is one field: each `cutData` segment names its
+`clipId` (registry in project-config `clips`), and the edited timeline is the
+concatenation of segments in array order. Each clip has its **own clock** — no
+cross-clip sync (concatenation, not overlay).
+
+- **Single source = one clip** (`clipId: "main"` / omitted) → identical to the
+  pre-clip behavior. Fully backward compatible.
+- **Concatenate** = `cutData` segments from clip A, then B, then C.
+- **Reorder / trim / replace / insert** = reorder array / change `sourceStart`
+  `sourceEnd` / swap `clipId` / splice an entry.
+- `CompositionLayer`'s `main` slot resolves the active clip per segment via
+  `clipPathById(clipId)`; `AudioTrackLayer` plays each clip's own audio per
+  segment when `audioTrack: "main"`.
+
+**Image clips (static cards).** A clip with `type: "image"` (+ `durationSec`) is
+a full-screen still card — `CompositionLayer` renders it with `<Img>` and
+`AudioTrackLayer` outputs **silence** for it. A **thumbnail / opening card** is
+just an image clip placed **first** in `clips` + a leading `cutData` segment
+(`sourceEnd = durationSec`). The card PNG is produced by the `ThumbnailCard`
+composition (`src/ThumbnailCard.tsx` + `src/data/thumbnailData.ts`) via
+`npx remotion still ThumbnailCard public/source/thumbnail.png`. See
+`/cuerex-thumbnail`. Adding a leading card shifts the edited timeline by
+`durationSec` (shift telop/composition times accordingly, or author them after).
+
+`/cuerex-init` writes the `clips` registry from N ordered source files;
+`/cuerex-transcribe` transcribes each clip and tags segments with `clipId`;
+`/cuerex-cut` writes clip-aware `cutData`. See `docs/CLIP_TIMELINE_DESIGN.md`.
+
+## Helper scripts (`scripts/`, invoked by skills via Bash)
+- `transcribe.py` — faster-whisper large-v3 → transcript.json (AssemblyAI fallback when diarization)
+- `fix_transcript.py` — apply typo_dict.json, emit transcript_fixed.json + corrections log; LLM pass done by Claude
+- `detect_vad.py` — silero-vad → speech/silence intervals JSON (consumed by cut skill + Claude LLM)
+- `generate_images.py` — Gemini API image generation with format-driven aspect ratio
+- `version_output.py` — reserve the next `out/vN/` slot, snapshot the data files,
+  print the target MP4 path (used by the render skill for versioned exports)
+- `requirements.txt` — python deps
+
+## Edited-timeline mapping (`src/timeline.ts`)
+Given `cutData`, expose `sourceToEdited(clipId, t)` and `editedToSource(t)`
+(returns `{ clipId, sec }` — the active clip + clip-local second) plus
+`editedDuration`. Telop/image/SE/composition times are authored in edited time;
+`CompositionLayer` and `AudioTrackLayer` map edited frames back to source frames
+(per clip for the base track; minus its `sync` offset for the `sub` overlay) so
+cut regions are skipped.

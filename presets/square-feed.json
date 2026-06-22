@@ -1,0 +1,16 @@
+{
+  "id": "square-feed",
+  "label": "フィード正方形（1:1）",
+  "description": "Square feed post (Instagram/X feed). Centered captions, neutral middle-ground sizing and pacing.",
+  "format": "1:1",
+  "fps": 30,
+  "theme": {
+    "telopDefaultTemplate": "whiteBlue",
+    "telopDefaultAnimation": "fadeOnly",
+    "telopFontScale": 1.05,
+    "telopPosition": "center",
+    "safeArea": { "top": 0.08, "bottom": 0.10 },
+    "segmentHeader": { "style": "chip" }
+  },
+  "pacing": { "maxTelopChars": 20 }
+}

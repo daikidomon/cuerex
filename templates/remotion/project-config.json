@@ -1,0 +1,12 @@
+{
+  "projectName": "my-cuerex-project",
+  "format": "16:9",
+  "fps": 30,
+  "language": "ja",
+  "editMode": "solo",
+  "sources": { "main": "public/source/input.mp4" },
+  "sync": { "subOffsetSec": 0, "audioOffsetSec": 0 },
+  "audioTrack": "main",
+  "whisperModel": "large-v3",
+  "speakerDiarization": false
+}

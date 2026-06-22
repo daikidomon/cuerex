@@ -1,0 +1,16 @@
+{
+  "id": "biz-youtube",
+  "label": "ビジネスYouTube（横・16:9）",
+  "description": "Calm, information-dense talking-head video for a business/educational YouTube channel. Lower-third captions, restrained palette, subtle motion.",
+  "format": "16:9",
+  "fps": 30,
+  "theme": {
+    "telopDefaultTemplate": "whiteBlue",
+    "telopDefaultAnimation": "fadeOnly",
+    "telopFontScale": 1.0,
+    "telopPosition": "lowerThird",
+    "safeArea": { "top": 0.06, "bottom": 0.08 },
+    "segmentHeader": { "style": "pill" }
+  },
+  "pacing": { "maxTelopChars": 30 }
+}

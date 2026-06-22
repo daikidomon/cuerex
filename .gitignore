@@ -1,0 +1,22 @@
+node_modules/
+dist/
+out/
+build/
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+
+# Remotion render output
+out.mp4
+render.mp4
+
+# HyperFrames clip-gen working dir output (regenerated)
+clipgen/out/
+
+# Local source / sample videos — never commit (use Git LFS if you must track one)
+*.MOV
+*.mov
+
+# Working materials for example/test edits (not plugin source)
+sozai/

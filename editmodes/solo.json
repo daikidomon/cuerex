@@ -1,0 +1,10 @@
+{
+  "id": "solo",
+  "label": "1カメラ（トーク）",
+  "description": "Single talking-head source, full frame. Audio is the main video's embedded audio. The default, backward-compatible mode.",
+  "requires": ["main"],
+  "optional": [],
+  "audioTrack": "main",
+  "decisionSkill": null,
+  "params": {}
+}

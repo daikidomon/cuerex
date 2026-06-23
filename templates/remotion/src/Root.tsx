@@ -2,8 +2,8 @@ import React from "react";
 import { Composition } from "remotion";
 import { CuerexVideo } from "./CuerexVideo";
 import { ThumbnailCard } from "./ThumbnailCard";
-import { resolved } from "./config";
-import { editedDurationInFrames } from "./timeline";
+import { resolved } from "./cuerex/config";
+import { editedDurationInFrames } from "./cuerex/timeline";
 
 export const Root: React.FC = () => {
   return (

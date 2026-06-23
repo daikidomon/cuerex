@@ -55,10 +55,23 @@ so every step is re-doable.
   src/
     index.ts                      # registerRoot
     Root.tsx                      # <Composition Cuerex> + <Composition ThumbnailCard>
-    CuerexVideo.tsx               # layer composite
+    CuerexVideo.tsx               # thin layer-composite entrypoint
     ThumbnailCard.tsx             # still title/thumbnail card (remotion still)
-    config.ts                     # loads project-config.json, format/source/editMode/clips
-    timeline.ts                   # source-time <-> edited-time mapping (uses cutData)
+    cuerex/                       # shared Cuerex Remotion runtime
+      config.ts                   # loads project-config.json, format/source/editMode/clips
+      timeline.ts                 # source-time <-> edited-time mapping (uses cutData)
+      layers/
+        CompositionLayer.tsx      # main/sub composited per compositionData (video, muted)
+        InsertImageLayer.tsx
+        InsertClipLayer.tsx
+        TelopLayer.tsx
+        SegmentTitleLayer.tsx
+        AudioTrackLayer.tsx       # the chosen audioTrack (main/sub/external)
+        BgmLayer.tsx
+        SeLayer.tsx
+      telop/
+        templates.tsx             # 7 telop styles (registry)
+        animations.ts             # 9 animations (interpolation helpers)
     data/
       cutData.ts
       compositionData.ts          # which source in which box, over time (editMode)
@@ -69,21 +82,12 @@ so every step is re-doable.
       seData.ts
       bgmData.ts
       thumbnailData.ts            # ThumbnailCard content (title/subtitle/bg/accent)
-    layers/
-      CompositionLayer.tsx        # main/sub composited per compositionData (video, muted)
-      InsertImageLayer.tsx
-      InsertClipLayer.tsx
-      TelopLayer.tsx
-      SegmentTitleLayer.tsx
-      AudioTrackLayer.tsx         # the chosen audioTrack (main/sub/external)
-      BgmLayer.tsx
-      SeLayer.tsx
-    telop/
-      templates.tsx               # 7 telop styles (registry)
-      animations.ts               # 9 animations (interpolation helpers)
 ```
 
-## Format presets (`src/config.ts`)
+`src/cuerex/` is Cuerex-maintained runtime code. `src/data/` and
+`project-config.json` are the project-specific surface that skills rewrite.
+
+## Format presets (`src/cuerex/config.ts`)
 
 `project-config.json.format` is one of `"16:9" | "9:16" | "1:1"`.
 
@@ -110,7 +114,7 @@ presets, lets the user pick one, and merges its values into the new project's
 | `insta-reels` | Reels/Shorts | 9:16 | centered captions inside UI safe areas, big text, fast reveal |
 | `square-feed` | square feed post | 1:1 | centered captions, neutral middle-ground |
 
-`src/config.ts` folds `theme` over a `DEFAULT_THEME`, so a project with no
+`src/cuerex/config.ts` folds `theme` over a `DEFAULT_THEME`, so a project with no
 preset/theme renders exactly as before. `TelopLayer` reads `telopPosition` +
 `safeArea` for placement; `SegmentTitleLayer` reads `safeArea.top`;
 `baseFontSize` includes `telopFontScale`. `theme.telopDefault*` and
@@ -153,7 +157,7 @@ official/plugin-bundled; add one by dropping a new `presets/<id>.json`
   ],
 
   // Optional, injected by the chosen preset (see ## Presets). Omitted =>
-  // src/config.ts DEFAULT_THEME applies, so older projects still render.
+  // src/cuerex/config.ts DEFAULT_THEME applies, so older projects still render.
   "preset": "insta-reels",
   "theme": {
     "telopDefaultTemplate": "whiteBlueV2",   // TelopTemplate
@@ -354,7 +358,7 @@ composition (`src/ThumbnailCard.tsx` + `src/data/thumbnailData.ts`) via
   print the target MP4 path (used by the render skill for versioned exports)
 - `requirements.txt` — python deps
 
-## Edited-timeline mapping (`src/timeline.ts`)
+## Edited-timeline mapping (`src/cuerex/timeline.ts`)
 Given `cutData`, expose `sourceToEdited(clipId, t)` and `editedToSource(t)`
 (returns `{ clipId, sec }` — the active clip + clip-local second) plus
 `editedDuration`. Telop/image/SE/composition times are authored in edited time;

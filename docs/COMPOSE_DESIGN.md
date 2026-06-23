@@ -230,13 +230,15 @@ other `src/data/*.ts`, so each compose/editor iteration is its own `out/vN/`.
 
 New: `editmodes/{compose,solo}.json`, `skills/cuerex-compose/SKILL.md`,
 `templates/remotion/src/data/compositionData.ts`,
-`templates/remotion/src/layers/CompositionLayer.tsx`,
-`templates/remotion/src/layers/AudioTrackLayer.tsx`.
+`templates/remotion/src/cuerex/layers/CompositionLayer.tsx`,
+`templates/remotion/src/cuerex/layers/AudioTrackLayer.tsx`.
 
-Changed: `src/config.ts` (ProjectConfig: `editMode`/`sources`/`sync`/`audioTrack`/
+Changed: `src/cuerex/config.ts` (ProjectConfig: `editMode`/`sources`/`sync`/`audioTrack`/
 `modeParams`, with `sourceVideo` back-compat), `src/CuerexVideo.tsx` (swap
 BaseVideoLayer→CompositionLayer, add AudioTrackLayer), remove/replace
-`src/layers/BaseVideoLayer.tsx`, `skills/cuerex-init` (multi-source + mode
+`src/cuerex/layers/BaseVideoLayer.tsx`, `skills/cuerex-init` (multi-source + mode
 intake), `skills/cuerex-transcribe` & `cuerex-cut` (run on `audioTrack`, shift to
 master clock), `ARCHITECTURE.md` (sources model, editMode, compositionData
 contract).
+
+> **Note (current layout):** engine code referenced here as `src/config.ts` / `src/timeline.ts` / `src/layers/*` / `src/telop/*` now lives under **`src/cuerex/`**. `src/data/*` and `project-config.json` remain the project-specific surface. See ARCHITECTURE.md.

@@ -88,7 +88,7 @@ this skill the Remotion project is ready to receive data from later skills.
      "pacing": { "maxTelopChars": 30 }
    }
    ```
-   `src/config.ts` reads this file: it derives width/height from `format`,
+   `src/cuerex/config.ts` reads this file: it derives width/height from `format`,
    normalizes `sources` (legacy `sourceVideo` still accepted → `sources.main`,
    `editMode:"solo"`), folds `theme` over `DEFAULT_THEME`, and exposes the source
    model. For `solo`, use `editMode:"solo"`, a single `sources.main`, and
@@ -126,9 +126,10 @@ this skill the Remotion project is ready to receive data from later skills.
    ```
 
 6. Confirm the template scaffolding exists: `src/index.ts`, `src/Root.tsx`,
-   `src/CuerexVideo.tsx`, `src/config.ts`, `src/timeline.ts`, the `src/data/`
-   (incl. `compositionData.ts`), `src/layers/` (incl. `CompositionLayer.tsx`,
-   `AudioTrackLayer.tsx`), and `src/telop/` directories, plus
+   `src/CuerexVideo.tsx`, `src/cuerex/config.ts`, `src/cuerex/timeline.ts`,
+   the `src/data/` (incl. `compositionData.ts`), `src/cuerex/layers/`
+   (incl. `CompositionLayer.tsx`, `AudioTrackLayer.tsx`), and
+   `src/cuerex/telop/` directories, plus
    `public/{source,images,se,bgm}`. Note that `typo_dict.json` ships with the
    template as a growable asset.
 

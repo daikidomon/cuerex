@@ -55,7 +55,7 @@ does not sound machine-gunned.
      in ascending, non-overlapping order.
    - **Multi-clip (concatenation):** one or more segments per `clipId`; the
      **array order is the edited order** (default = `clips` order; reorder to
-     re-sequence). Times are clip-local. `src/timeline.ts` maps
+     re-sequence). Times are clip-local. `src/cuerex/timeline.ts` maps
      `editedToSource → {clipId, sec}` and computes `editedDuration`.
    - **Image clips (e.g. a thumbnail card):** include their segment at the right
      position (a thumbnail goes first) as `{ clipId, sourceStart: 0,

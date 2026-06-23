@@ -1,6 +1,6 @@
 import React from "react";
 import { Audio, Sequence, staticFile } from "remotion";
-import { bgmData } from "../data/bgmData";
+import { bgmData } from "../../data/bgmData";
 import { secToFrames } from "../timeline";
 
 /** Looped background music tracks from bgmData. */

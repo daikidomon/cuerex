@@ -1,6 +1,6 @@
 import React from "react";
 import { Audio, Sequence, staticFile } from "remotion";
-import { seData } from "../data/seData";
+import { seData } from "../../data/seData";
 import { secToFrames } from "../timeline";
 
 /** One-shot sound effects, each starting at its `at` (edited seconds). */

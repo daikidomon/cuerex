@@ -1,6 +1,6 @@
 import { interpolate, spring } from "remotion";
 import type { CSSProperties } from "react";
-import type { TelopAnimation } from "../data/telopData";
+import type { TelopAnimation } from "../../data/telopData";
 
 export interface AnimationContext {
   frame: number; // frame relative to the element's Sequence start

@@ -1,5 +1,5 @@
-import projectConfigJson from "../project-config.json";
-import type { TelopTemplate, TelopAnimation } from "./data/telopData";
+import projectConfigJson from "../../project-config.json";
+import type { TelopTemplate, TelopAnimation } from "../data/telopData";
 
 export type VideoFormat = "16:9" | "9:16" | "1:1";
 

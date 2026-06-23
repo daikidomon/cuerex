@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Img, staticFile } from "remotion";
-import { resolved } from "./config";
+import { resolved } from "./cuerex/config";
 import { thumbnailData } from "./data/thumbnailData";
 
 const JP_FONT =

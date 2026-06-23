@@ -32,8 +32,8 @@ automatically.
 ```
 
 ### What each field affects
-- **`format` / `fps`** → composition dimensions (`src/config.ts`, `FORMAT_PRESETS`).
-- **`theme.telopFontScale`** → `baseFontSize` in `src/config.ts` (all caption/title sizes derive from it).
+- **`format` / `fps`** → composition dimensions (`src/cuerex/config.ts`, `FORMAT_PRESETS`).
+- **`theme.telopFontScale`** → `baseFontSize` in `src/cuerex/config.ts` (all caption/title sizes derive from it).
 - **`theme.telopPosition` + `theme.safeArea`** → caption placement in `TelopLayer`
   (`center` keeps text within the safe band; `lowerThird` anchors above the bottom safe margin).
   `safeArea.top` also sets the segment-header top margin.
@@ -43,5 +43,5 @@ automatically.
 - **`theme.telopDefault*` / `pacing.maxTelopChars`** → hints the `/cuerex-subtitles`
   skill uses when authoring `telopData.ts` (default style, line length).
 
-Anything not set falls back to the template's `DEFAULT_THEME` in `src/config.ts`,
+Anything not set falls back to the template's `DEFAULT_THEME` in `src/cuerex/config.ts`,
 so a project with no preset still renders.

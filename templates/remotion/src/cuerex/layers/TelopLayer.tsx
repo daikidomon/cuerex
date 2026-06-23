@@ -5,8 +5,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { telopData } from "../data/telopData";
-import type { Telop } from "../data/telopData";
+import { telopData } from "../../data/telopData";
+import type { Telop } from "../../data/telopData";
 import { TELOP_TEMPLATES } from "../telop/templates";
 import { getAnimationStyle, charReveal } from "../telop/animations";
 import { secToFrames } from "../timeline";

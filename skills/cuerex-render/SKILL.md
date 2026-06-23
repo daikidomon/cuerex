@@ -14,12 +14,12 @@ composition reads the data files and renders the final result.
 `src/CuerexVideo.tsx` stacks, in z-order:
 1. **CompositionLayer** — sources (main/sub) composited per `compositionData`,
    time-warped by `cutData` (edited frames map back to source frames via
-   `src/timeline.ts`, skipping cut regions). Video is muted — audio is separate.
+   `src/cuerex/timeline.ts`, skipping cut regions). Video is muted — audio is separate.
    With no `compositionData` it renders `main` full (solo behavior).
 2. **InsertImageLayer** — `insertImageData.ts`.
 3. **InsertClipLayer** — `insertClipData.ts` (HyperFrames motion clips; optional).
-4. **TelopLayer** — `telopData.ts` (templates from `src/telop/templates.tsx`,
-   animations from `src/telop/animations.ts`).
+4. **TelopLayer** — `telopData.ts` (templates from `src/cuerex/telop/templates.tsx`,
+   animations from `src/cuerex/telop/animations.ts`).
 5. **SegmentTitleLayer** — `segmentTitleData.ts`.
 6. **AudioTrackLayer** — the chosen `audioTrack` (external `audio` / `sub` /
    `main`), time-warped by `cutData`.
@@ -27,7 +27,7 @@ composition reads the data files and renders the final result.
 8. **SeLayer** — `seData.ts` (audio, top).
 
 ## Format switching
-`src/config.ts` reads `project-config.json.format` and sets the composition
+`src/cuerex/config.ts` reads `project-config.json.format` and sets the composition
 dimensions: `16:9` → 1920x1080, `9:16` → 1080x1920, `1:1` → 1080x1080, at
 `fps` (default 30). The same data renders to any format; layout/font sizes derive
 from it.

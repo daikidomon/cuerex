@@ -1,13 +1,13 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { CompositionLayer } from "./layers/CompositionLayer";
-import { InsertImageLayer } from "./layers/InsertImageLayer";
-import { InsertClipLayer } from "./layers/InsertClipLayer";
-import { TelopLayer } from "./layers/TelopLayer";
-import { SegmentTitleLayer } from "./layers/SegmentTitleLayer";
-import { AudioTrackLayer } from "./layers/AudioTrackLayer";
-import { BgmLayer } from "./layers/BgmLayer";
-import { SeLayer } from "./layers/SeLayer";
+import { CompositionLayer } from "./cuerex/layers/CompositionLayer";
+import { InsertImageLayer } from "./cuerex/layers/InsertImageLayer";
+import { InsertClipLayer } from "./cuerex/layers/InsertClipLayer";
+import { TelopLayer } from "./cuerex/layers/TelopLayer";
+import { SegmentTitleLayer } from "./cuerex/layers/SegmentTitleLayer";
+import { AudioTrackLayer } from "./cuerex/layers/AudioTrackLayer";
+import { BgmLayer } from "./cuerex/layers/BgmLayer";
+import { SeLayer } from "./cuerex/layers/SeLayer";
 
 /**
  * Layer composite, back -> front per ARCHITECTURE.md:

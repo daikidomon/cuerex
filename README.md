@@ -28,6 +28,15 @@ correction, cut-point selection, telop template/animation choice, image-point
 detection, SE selection), and writing **TypeScript data files** into the
 Remotion project.
 
+## Runtime vs template data
+
+Generated Remotion projects keep Cuerex-maintained rendering logic under
+`src/cuerex/`: config resolution, timeline mapping, shared layers, and telop
+rendering. Project-specific state stays in `project-config.json` and
+`src/data/*.ts`, which are the files skills rewrite. New use cases should
+prefer `presets/*.json`, `editmodes/*.json`, and generated data over duplicating
+the Remotion template.
+
 ## Install
 
 1. Clone or copy this plugin so the directory contains
@@ -172,6 +181,15 @@ Cuerex は、1本の素材動画（話している人の映像）を、**連結�
 `scripts/`）、Claude による **LLM 推論**（誤字修正、カット点選択、テロップの
 テンプレート/アニメーション選択、画像挿入点の検出、効果音選択）、そして Remotion
 プロジェクトへの **TypeScript データファイル**の書き込みです。
+
+## ランタイムとテンプレートデータ
+
+生成された Remotion プロジェクトでは、Cuerex が保守する描画ロジックを
+`src/cuerex/` に集約します。対象は設定解決、タイムライン変換、共通レイヤー、
+テロップ描画です。プロジェクト固有の状態は `project-config.json` と
+`src/data/*.ts` に置き、スキルは主にこの範囲を書き換えます。新しい用途は
+Remotion テンプレートの複製ではなく、`presets/*.json`、`editmodes/*.json`、
+生成データで表現します。
 
 ## インストール
 

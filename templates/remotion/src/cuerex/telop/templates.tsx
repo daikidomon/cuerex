@@ -1,6 +1,6 @@
 import React from "react";
 import type { CSSProperties } from "react";
-import type { TelopTemplate } from "../data/telopData";
+import type { TelopTemplate } from "../../data/telopData";
 import { baseFontSize } from "../config";
 
 /**

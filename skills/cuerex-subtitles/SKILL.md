@@ -14,7 +14,7 @@ onto the **edited timeline**, and writes `src/data/telopData.ts` plus
 ## Inputs
 - `transcript_fixed.json` (source-time text + word timings).
 - `src/data/cutData.ts` (to map source → edited time).
-- `src/timeline.ts` provides the `sourceToEdited(t)` conversion concept.
+- `src/cuerex/timeline.ts` provides the `sourceToEdited(t)` conversion concept.
 - `project-config.json` — read `theme` and `pacing` (set by the project's
   preset). They steer the defaults below; if absent, use your own judgment
   sized to the format.

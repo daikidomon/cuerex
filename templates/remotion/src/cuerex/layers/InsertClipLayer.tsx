@@ -8,8 +8,8 @@ import {
   useVideoConfig,
 } from "remotion";
 import type { CSSProperties } from "react";
-import { insertClipData } from "../data/insertClipData";
-import type { InsertClip } from "../data/insertClipData";
+import { insertClipData } from "../../data/insertClipData";
+import type { InsertClip } from "../../data/insertClipData";
 import { getAnimationStyle } from "../telop/animations";
 import { secToFrames } from "../timeline";
 

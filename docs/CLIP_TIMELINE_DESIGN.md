@@ -168,13 +168,15 @@ re-render is a new `out/vN`.
 
 ## 11. Implementation surface (for later)
 
-Changed: `src/config.ts` (`clips` + `clipSrc`/`resolved.clips`),
-`src/timeline.ts` (clip-aware `segmentMap` / `editedToSource` / `sourceToEdited`),
-`src/data/cutData.ts` (KeepSegment `clipId`), `src/layers/CompositionLayer.tsx`
-& `src/layers/AudioTrackLayer.tsx` (resolve clip per segment),
+Changed: `src/cuerex/config.ts` (`clips` + `clipSrc`/`resolved.clips`),
+`src/cuerex/timeline.ts` (clip-aware `segmentMap` / `editedToSource` / `sourceToEdited`),
+`src/data/cutData.ts` (KeepSegment `clipId`), `src/cuerex/layers/CompositionLayer.tsx`
+& `src/cuerex/layers/AudioTrackLayer.tsx` (resolve clip per segment),
 `scripts/transcribe.py` (per-clip + `clipId` tags), `skills/cuerex-transcribe`,
 `skills/cuerex-cut`, `skills/cuerex-init` (multi-clip intake),
 `ARCHITECTURE.md` (clip registry + clip-aware cutData/timeline).
 
 No new files strictly required (the registry is config, the timeline is cutData).
 A clip is `{ id, src }`; everything else reuses the existing data flow.
+
+> **Note (current layout):** engine code referenced here as `src/config.ts` / `src/timeline.ts` / `src/layers/*` now lives under **`src/cuerex/`**. See ARCHITECTURE.md.

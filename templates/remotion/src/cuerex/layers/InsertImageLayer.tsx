@@ -9,7 +9,7 @@ import {
 } from "remotion";
 import type { CSSProperties } from "react";
 import { insertImageData } from "../../data/insertImageData";
-import type { InsertImage } from "../../data/insertImageData";
+import type { InsertImage } from "../contracts";
 import { getAnimationStyle } from "../telop/animations";
 import { secToFrames } from "../timeline";
 

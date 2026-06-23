@@ -1,12 +1,8 @@
 // Sound effects (one-shots). `at` is an EDITED-timeline second.
 // Generated/overwritten by /cuerex-se (assets live in public/se/).
 
-export interface Se {
-  id: string;
-  at: number;
-  src: string; // public/se/...
-  volume?: number;
-}
+import type { Se } from "../cuerex/contracts";
+export type { Se } from "../cuerex/contracts";
 
 export const seData: Se[] = [
   { id: "se1", at: 0.3, src: "se/whoosh.mp3", volume: 0.7 },

@@ -2,18 +2,8 @@
 // images but animated. Times in EDITED-timeline seconds.
 // Generated/overwritten by /cuerex-clip-gen (assets land in public/clips/).
 
-import type { TelopAnimation } from "./telopData";
-
-export interface InsertClip {
-  id: string;
-  start: number;
-  end: number;
-  src: string; // public/clips/...
-  widthPct: number; // 0..1 of composition width; ignored when position === "fullscreen"
-  position: "center" | "top" | "bottom" | "topRight" | "bottomRight" | "fullscreen";
-  animation?: TelopAnimation; // entrance animation of the clip container
-  muted?: boolean; // default true; set false to keep the clip's own audio
-}
+import type { InsertClip } from "../cuerex/contracts";
+export type { InsertClip } from "../cuerex/contracts";
 
 export const insertClipData: InsertClip[] = [
   {

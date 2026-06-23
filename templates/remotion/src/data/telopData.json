@@ -1,0 +1,26 @@
+[
+  {
+    "id": "t1",
+    "start": 0.3,
+    "end": 3.2,
+    "text": "今日は動画編集を自動化する方法を紹介します",
+    "template": "whiteBlue",
+    "animation": "fadeBlurFromBottom"
+  },
+  {
+    "id": "t2",
+    "start": 5.7,
+    "end": 9.0,
+    "text": "ポイントはたった3つだけ！",
+    "template": "orangeGradient",
+    "animation": "slideIn"
+  },
+  {
+    "id": "t3",
+    "start": 13.5,
+    "end": 17.0,
+    "text": "もう手作業には戻れません",
+    "template": "cruelNavy",
+    "animation": "charByChar"
+  }
+]

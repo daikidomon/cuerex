@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile } from "remotion";
 import { clipById, clipPathById, resolved } from "../config";
 import { compositionData } from "../../data/compositionData";
-import type { Box, CompositionSegment, Region } from "../../data/compositionData";
+import type { Box, CompositionSegment, Region } from "../contracts";
 import {
   editedDurationSec,
   editedToSource,

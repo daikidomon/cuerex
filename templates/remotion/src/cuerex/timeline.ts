@@ -1,5 +1,5 @@
 import { cutData } from "../data/cutData";
-import type { KeepSegment } from "../data/cutData";
+import type { KeepSegment } from "./contracts";
 import { resolved } from "./config";
 
 /**

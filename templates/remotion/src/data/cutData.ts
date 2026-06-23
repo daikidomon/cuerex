@@ -5,12 +5,8 @@
 // from; omit it for a single-source project (defaults to "main"). Segments from
 // different clips concatenated in array order = a multi-clip timeline.
 
-export interface KeepSegment {
-  clipId?: string;
-  sourceStart: number;
-  sourceEnd: number;
-  reason?: string;
-}
+import type { KeepSegment } from "../cuerex/contracts";
+export type { KeepSegment } from "../cuerex/contracts";
 
 export const cutData: KeepSegment[] = [
   { sourceStart: 0.5, sourceEnd: 6.2, reason: "オープニングの挨拶" },

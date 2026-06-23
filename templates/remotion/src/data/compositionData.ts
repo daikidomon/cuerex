@@ -5,26 +5,7 @@
 // Empty array => CompositionLayer falls back to "main" full for the whole
 // timeline (same as the legacy single-source behavior).
 
-export type Slot = "main" | "sub";
-export type Box = "full" | "pip" | "leftHalf" | "rightHalf";
-
-export interface Region {
-  source: Slot;
-  box: Box;
-  /** Optional explicit placement (fractions of the frame, 0..1). Overrides `box`. */
-  rect?: { xPct: number; yPct: number; wPct: number; hPct: number };
-  /** How the source fills its region. Default: cover. */
-  fit?: "cover" | "contain";
-  radiusPx?: number; // rounded corners (pip)
-  borderPx?: number; // border width (pip)
-  // Paint order = array order; later regions draw on top (place pip after full).
-}
-
-export interface CompositionSegment {
-  id: string;
-  start: number;
-  end: number;
-  regions: Region[];
-}
+import type { CompositionSegment } from "../cuerex/contracts";
+export type { Slot, Box, Region, CompositionSegment } from "../cuerex/contracts";
 
 export const compositionData: CompositionSegment[] = [];

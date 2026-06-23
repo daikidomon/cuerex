@@ -222,8 +222,13 @@ export interface CompositionSegment { id: string; start: number; end: number; re
 export const compositionData: CompositionSegment[];
 ```
 
-### src/data/telopData.ts
-Times in **edited-timeline seconds**.
+### src/data/telopData.json (+ thin telopData.ts)
+Times in **edited-timeline seconds**. The telop array lives in
+`src/data/telopData.json` (the source of truth); `src/data/telopData.ts` is a
+thin module that imports the JSON and re-exports it with types, so the Remotion
+composition and the GUI editor (cuerex-editor, Zod-validated) edit the same file
+without TS serialization. `/cuerex-subtitles` writes the `.json`. Older projects
+with a fat `telopData.ts` are migrated to `.json` + thin `.ts` on first open.
 ```ts
 export type TelopTemplate =
   | "whiteBlue" | "whiteBlueV2"          // main

@@ -7,8 +7,8 @@ import {
   useVideoConfig,
 } from "remotion";
 import { segmentTitleData } from "../../data/segmentTitleData";
-import type { SegmentTitle } from "../../data/segmentTitleData";
-import type { TelopAnimation } from "../../data/telopData";
+import type { SegmentTitle } from "../contracts";
+import type { TelopAnimation } from "../contracts";
 import { getAnimationStyle } from "../telop/animations";
 import { baseFontSize, resolved } from "../config";
 import { secToFrames } from "../timeline";

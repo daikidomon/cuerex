@@ -8,8 +8,9 @@ description: Use when the user wants subtitles, telops, or captions for a Cuerex
 ## Purpose
 Author on-screen text. Claude splits the kept speech into short meaning units,
 assigns each a visual **template** and an **animation**, maps the source times
-onto the **edited timeline**, and writes `src/data/telopData.ts` plus
-`src/data/segmentTitleData.ts` (section/topic titles).
+onto the **edited timeline**, and writes `src/data/telopData.json` (the source of
+truth; `telopData.ts` re-exports it) plus `src/data/segmentTitleData.ts`
+(section/topic titles).
 
 ## Inputs
 - `transcript_fixed.json` (source-time text + word timings).
@@ -53,22 +54,27 @@ From the `TelopAnimation` contract:
    (e.g. `charByChar` for a punchy reveal, `fadeOnly`/`none` for calm narration,
    `slideFromLeft`/`fadeFromRight` for transitions).
 
-5. **Write `src/data/telopData.ts`:**
-   ```ts
-   import type { Telop } from "...";
-   export const telopData: Telop[] = [
-     { id: "t1", start: 0.0, end: 2.6, text: "...", template: "whiteBlue", animation: "fadeOnly" },
-     { id: "t2", start: 2.6, end: 5.1, text: "...", template: "red",       animation: "charByChar" },
-     // ...
-   ];
+5. **Write `src/data/telopData.json`** (the source of truth). `telopData.ts` is a
+   thin module that imports this JSON and re-exports it with types — do **not**
+   edit the `.ts`; only write the `.json` array:
+   ```json
+   [
+     { "id": "t1", "start": 0.0, "end": 2.6, "text": "...", "template": "whiteBlue", "animation": "fadeOnly" },
+     { "id": "t2", "start": 2.6, "end": 5.1, "text": "...", "template": "red",       "animation": "charByChar" }
+   ]
    ```
-   conforming to:
+   Each entry conforms to the `Telop` contract (so the GUI editor's Zod gate and
+   the Remotion composition agree):
    ```ts
    export interface Telop {
      id: string; start: number; end: number; text: string;
      template: TelopTemplate; animation: TelopAnimation;
    }
    ```
+   > The GUI editor (cuerex-editor) reads/writes the same `telopData.json`; keeping
+   > JSON as the truth lets both the skill and the editor edit telops without TS
+   > serialization. Older projects that still ship a fat `telopData.ts` are migrated
+   > to `.json` + thin `.ts` automatically on first open in the editor.
 
 6. **Write `src/data/segmentTitleData.ts`** — the **per-scene header** shown at the
    top (separate from the bottom telops). For a persistent "current scene" label,
@@ -87,7 +93,7 @@ From the `TelopAnimation` contract:
    overridable per project) — you only choose the text and timing here.
 
 ## Output
-- `src/data/telopData.ts`.
+- `src/data/telopData.json` (truth; `telopData.ts` re-exports it).
 - `src/data/segmentTitleData.ts`.
 
 ## Next step

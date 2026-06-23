@@ -21,6 +21,9 @@ Consequences:
   edit is doing.
 - The same data renders to **any format** (16:9 / 9:16 / 1:1) by changing one
   field in `project-config.json`.
+- Iterative refinements can be planned as `.cuerex/edit-requests.json` and
+  `.cuerex/edit-ops.json`, dry-run as a semantic diff, then applied to
+  `src/data/*` before the final render.
 
 Each skill orchestrates three kinds of work: running helper **Python scripts**
 (in the plugin's `scripts/`), having Claude do **LLM reasoning** (typo
@@ -155,6 +158,23 @@ layout, TypeScript types, helper scripts, and the edited-timeline mapping).
 
 ---
 
+## Edit ops and editor refinement
+
+Cuerex can be used in a refinement loop with `cuerex-editor`:
+
+```text
+Cuerex instruction -> data files -> editor review/manual fixes
+-> timestamped AI instructions -> edit ops -> dry-run/apply -> review again
+```
+
+`edit ops` are not a render layer. They are validated operations such as
+`update_telop`, `add_se`, `update_bgm`, or `add_insert_clip` that update
+`src/data/*`. OSS users can run a dry-run semantic diff before applying ops;
+the paid editor provides the visual timeline/audio preview that avoids repeated
+encode-check cycles. See `ARCHITECTURE.md` for the contract.
+
+---
+
 # Cuerex🦖 日本語版
 
 [English](#cuerex) ・ **日本語**
@@ -176,6 +196,8 @@ Cuerex は、1本の素材動画（話している人の映像）を、**連結�
 - パイプラインは **可視化されている** — `src/data/*.ts` を開けば編集内容が一目でわかる。
 - 同じデータが **任意のフォーマット**（16:9 / 9:16 / 1:1）にレンダリングできる
   （`project-config.json` の1フィールドを変えるだけ）。
+- 反復修正は `.cuerex/edit-requests.json` と `.cuerex/edit-ops.json` で計画し、
+  dry-run の意味差分を確認してから `src/data/*` に適用できる。
 
 各スキルは3種類の処理をまとめます: ヘルパー **Python スクリプト**の実行（プラグインの
 `scripts/`）、Claude による **LLM 推論**（誤字修正、カット点選択、テロップの
@@ -229,6 +251,21 @@ Remotion テンプレートの複製ではなく、`presets/*.json`、`editmodes
 その場合はデータファイルが書き直されるだけです。各ステップの詳細（厳密なコマンド・
 入出力）は各 `skills/cuerex-*/SKILL.md`、スクリプト単位の使い方は `scripts/README.md`、
 データ契約は `ARCHITECTURE.md` にあります。
+
+## edit ops と editor での反復修正
+
+Cuerex は `cuerex-editor` と組み合わせて、次のループで使えます。
+
+```text
+Cuerex へ指示 -> データファイル生成 -> editor で確認/手動修正
+-> 時刻付きAI指示 -> edit ops -> dry-run/apply -> 再確認
+```
+
+`edit ops` はレンダー層ではありません。`update_telop`、`add_se`、
+`update_bgm`、`add_insert_clip` など、`src/data/*` を更新するための検証済み
+操作です。OSS 利用者は適用前に dry-run の意味差分を確認できます。有料 editor は、
+繰り返しエンコードして確認する手間を減らすための視覚タイムライン/音声プレビューを
+提供します。詳細な契約は `ARCHITECTURE.md` にあります。
 
 ## プリセット（用途別の最適化）
 

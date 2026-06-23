@@ -38,6 +38,9 @@ so every step is re-doable.
   transcript.json                 # from transcribe
   transcript_fixed.json           # from transcript-fix
   transcript_corrections.json     # correction history (feeds typo_dict)
+  .cuerex/
+    edit-requests.json            # human/AI review notes, not rendered directly
+    edit-ops.json                 # validated pending operations, dry-run/apply input
   clipgen/                        # HyperFrames project (HTML compositions), optional
   out/                            # versioned renders (created by render skill)
     v1/
@@ -228,6 +231,86 @@ All times are **source-video seconds**.
 interface Correction { from: string; to: string; reason: string; source: "dict" | "llm"; at: string /* ISO */ }
 type CorrectionLog = Correction[]
 ```
+
+### .cuerex/edit-requests.json and .cuerex/edit-ops.json
+
+Cuerex supports an iterative refinement loop with `cuerex-editor`:
+
+```text
+cuerex skill/Claude instruction
+  -> project data changes
+  -> cuerex-editor review/manual fix
+  -> timestamped AI instructions
+  -> cuerex converts them to edit ops
+  -> dry-run/apply
+  -> review again
+```
+
+Keep three layers separate:
+
+1. **Edit request** — human-readable review/instruction notes. These are not
+   rendered and are allowed to be imprecise.
+2. **Edit op** — a small, validated machine operation. This is the shared
+   contract between OSS Cuerex and paid `cuerex-editor`.
+3. **Project data** — the final render source (`src/data/telopData.json`,
+   `src/data/seData.ts`, `src/data/bgmData.ts`, etc.).
+
+`edit-requests.json` is the queue authored by `cuerex-editor` or by hand:
+
+```ts
+export type EditTarget =
+  | "telop"
+  | "segmentTitle"
+  | "se"
+  | "bgm"
+  | "insertImage"
+  | "insertClip"
+  | "composition"
+  | "effect"
+  | "wholeScene";
+
+export interface EditRequest {
+  id: string;
+  time: number;              // edited-timeline seconds
+  target: EditTarget;
+  targetId?: string;         // when the note points to an existing item
+  status: "open" | "planned" | "applied" | "rejected";
+  instructions: string[];
+  createdAt: string;         // ISO timestamp
+}
+```
+
+`edit-ops.json` is produced from requests by Cuerex/Claude, or written by an
+advanced user. It is never rendered directly; it is dry-run, validated, then
+applied to `src/data/*`.
+
+```ts
+export type EditOp =
+  | { id: string; type: "update_telop"; targetId: string; patch: Partial<Telop>; reason?: string }
+  | { id: string; type: "add_se"; at: number; src: string; volume?: number; reason?: string }
+  | { id: string; type: "update_se"; targetId: string; patch: Partial<Se>; reason?: string }
+  | { id: string; type: "delete_se"; targetId: string; reason?: string }
+  | { id: string; type: "add_bgm"; src: string; volume: number; start: number; reason?: string }
+  | { id: string; type: "update_bgm"; index: number; patch: Partial<Bgm>; reason?: string }
+  | { id: string; type: "delete_bgm"; index: number; reason?: string }
+  | { id: string; type: "add_insert_image"; item: InsertImage; reason?: string }
+  | { id: string; type: "update_insert_image"; targetId: string; patch: Partial<InsertImage>; reason?: string }
+  | { id: string; type: "delete_insert_image"; targetId: string; reason?: string }
+  | { id: string; type: "add_insert_clip"; item: InsertClip; reason?: string }
+  | { id: string; type: "update_insert_clip"; targetId: string; patch: Partial<InsertClip>; reason?: string }
+  | { id: string; type: "delete_insert_clip"; targetId: string; reason?: string }
+  | { id: string; type: "update_composition"; targetId: string; patch: Partial<CompositionSegment>; reason?: string };
+```
+
+Required behavior:
+
+- **Dry-run is mandatory before apply.** `cuerex edit-ops dry-run` must validate
+  target ids, edited-timeline bounds, enum values, volume ranges, asset paths,
+  and report a semantic diff without writing files.
+- **Apply is deterministic.** `cuerex edit-ops apply` writes only the affected
+  `src/data/*` files after the same validation passes.
+- **Render uses project data, not ops.** The final MP4 is produced from updated
+  project data. Edit ops are planning/history, not a render layer.
 
 ### src/data/cutData.ts
 Kept segments; edited timeline = their concatenation in array order. `clipId`

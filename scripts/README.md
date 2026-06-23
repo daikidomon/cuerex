@@ -128,12 +128,27 @@ OUT=$(python version_output.py)        # e.g. prints out/v3/final_v3.mp4
 npx remotion render <CompositionId> "$OUT"
 ```
 
-It creates `out/vN/` containing `data/*.ts`, `project-config.json`,
+It creates `out/vN/` containing `data/*.ts` + `data/*.json`, `project-config.json`,
 `transcript_fixed.json` (if present), and a `manifest.json` (version, timestamp,
 snapshotted files). The version number is the highest existing `out/vN/` + 1.
 Use `--project DIR` to point at a project root other than the cwd, or `--out
 DIR` to change the output directory. Progress goes to stderr; only the MP4 path
 is printed to stdout. No external dependencies.
+
+### `check_boundary.py` — engine/template separation guard (stdlib only)
+
+Enforce the boundary in ARCHITECTURE.md ("Separation: generic engine vs project
+surface"). Run from the plugin repo root before committing:
+
+```bash
+python scripts/check_boundary.py        # exit 0 = pass, 1 = violation
+```
+
+Fails if (a) any file under `templates/remotion/src/cuerex/**` imports a *type*
+from the project-data zone (`import type … from ".../data/…"`) — the engine must
+take contracts from `src/cuerex/contracts.ts`; or (b) git tracks media
+(`*.mov/mp4/mp3/wav/png/jpg/jpeg/…`) in the plugin repo. Importing data *values*
+from the engine is allowed. Use `--repo DIR` to point at another checkout.
 
 ---
 

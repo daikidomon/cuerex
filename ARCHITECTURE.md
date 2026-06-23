@@ -87,6 +87,36 @@ so every step is re-doable.
 `src/cuerex/` is Cuerex-maintained runtime code. `src/data/` and
 `project-config.json` are the project-specific surface that skills rewrite.
 
+## Separation: generic engine vs project surface
+
+Cuerex keeps a hard line between **reusable capability** and **project content**.
+
+- **Engine (`src/cuerex/`)** — generic capability, driven entirely by data:
+  `config.ts`, `timeline.ts`, `layers/*`, `telop/*`, and the data **contracts**
+  in `contracts.ts`. Lives in the plugin template, copied into every project.
+- **Project surface** — `src/data/*` (values) and `project-config.json`. The only
+  files skills rewrite. Media (clips/audio/images) lives in each project's
+  `public/` and is **never** committed to the plugin repo.
+
+Two rules make the boundary real:
+
+1. **Capability vs content.** If every project would want it and it is controlled
+   by data, it is a *capability* → engine. If it is specific to one video or brand,
+   it is *content* → the project's `src/data/` (or its `public/` for media). Code
+   can disguise content (e.g. a hand-drawn SVG mascot is still content) — being
+   written in TS/TSX does **not** make something generic. Generalize by promoting
+   to a capability and moving the specific part out to data (e.g. `ThumbnailCard`
+   takes a `character` image path; the project supplies the image).
+2. **One-way dependencies.** Contracts flow `engine → data` (data imports types
+   from `src/cuerex/contracts.ts`). The engine imports data *values* (e.g.
+   `telopData`) but **never types** from `src/data/`. `project-config.json` is read
+   only in `config.ts` (the single injection point).
+
+**Before committing the plugin** run `python scripts/check_boundary.py` and
+confirm: (a) engine imports no types from `src/data/`, (b) no media is tracked
+(`git ls-files`), (c) template `src/data/*` and `project-config.json` are still
+generic placeholders.
+
 ## Format presets (`src/cuerex/config.ts`)
 
 `project-config.json.format` is one of `"16:9" | "9:16" | "1:1"`.
@@ -123,6 +153,10 @@ official/plugin-bundled; add one by dropping a new `presets/<id>.json`
 (`/cuerex-init` discovers it). See `presets/README.md` for the schema.
 
 ## Data file contracts (TypeScript)
+
+The interfaces shown below are the **canonical definitions in
+`src/cuerex/contracts.ts`**; each `src/data/*` file imports its type from there
+and exports only the value. The snippets here are illustrative.
 
 ### project-config.json
 ```jsonc

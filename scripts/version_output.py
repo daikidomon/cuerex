@@ -71,7 +71,8 @@ def snapshot_data(project: str, version_dir: str) -> list[str]:
         data_dst = os.path.join(version_dir, "data")
         os.makedirs(data_dst, exist_ok=True)
         for name in sorted(os.listdir(data_src)):
-            if name.endswith(".ts"):
+            # .ts modules and .json data (e.g. telopData.json source-of-truth).
+            if name.endswith(".ts") or name.endswith(".json"):
                 shutil.copy2(os.path.join(data_src, name), os.path.join(data_dst, name))
                 copied.append(os.path.join("data", name))
 

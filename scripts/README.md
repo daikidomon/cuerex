@@ -117,6 +117,50 @@ python generate_images.py --batch jobs.json --format 9:16
 Image bytes are written to the `out` path. Override the model with `--model`
 (default `gemini-2.5-flash-image`).
 
+### `chromakey.py` — green-screen composite → clip MP4 (ffmpeg)
+
+Chroma-key a green-screen foreground over a background video into one clip MP4
+for `public/clips/`. Used by `/cuerex-chromakey`. Needs `ffmpeg` and `ffprobe`
+on `PATH`; no API keys.
+
+```bash
+python chromakey.py --fg green.mov --bg background.mp4 \
+    --out public/clips/keyed.mp4
+```
+
+The foreground drives the output: the result inherits the foreground's
+**display** dimensions (rotation metadata is honored, so a -90° portrait phone
+clip yields an upright 1080×1920) and duration. The background is scaled to
+cover (center-crop) and looped if shorter than the foreground.
+
+| Flag | Default | Notes |
+|------|---------|-------|
+| `--fg` | — | Foreground green-screen video (required) |
+| `--bg` | — | Background video behind the key (required) |
+| `--out` | — | Output MP4 path (required) |
+| `--color` | `auto` | `auto` samples the backdrop; or `green`/`blue`/`0xRRGGBB` |
+| `--similarity` | `0.09` | 0..1. ↑ removes more green; ↓ if the subject erodes |
+| `--blend` | `0.04` | 0..1. ↑ softens the matte edge |
+| `--despill` | `1.0` | 0..1 spill suppression (clamp backdrop channel); 0 disables |
+| `--no-solidify` | off | Disable matte solidification (see below) |
+| `--solidify-floor` | `45` | Alpha ≤ this → transparent (↑ kills leftover specks) |
+| `--solidify-gain` | `7` | Slope pushing the subject interior to opaque |
+| `--bg-start` | `0` | Start offset (seconds) into the background |
+| `--audio` | `fg` | Which audio track to keep: `fg` / `bg` / `none` |
+
+`--color auto` samples the top-left backdrop patch, so a non-pure cloth green
+(e.g. `0x8DD348`) still keys cleanly. **Spill suppression** and **matte
+solidification** run by default. Spill suppression clamps the backdrop channel
+(green/blue) to the max of the other two, so it neutralizes the fringe the
+backdrop bounces onto hair edges *without* reddening skin (red-dominant) or
+shifting a blue shirt — a plain `despill=type=green` would tint the whole face.
+Solidification forces the subject interior back to fully opaque so a spill-tinted
+face does not go **semi-transparent** over a bright background. If a see-through
+subject persists, lower `--similarity` then raise `--solidify-gain`; for green
+left on hair edges, raise `--despill` toward 1.0. Only the first audio stream of
+each input is taken, so extra/broken phone tracks are ignored. Progress goes to
+stderr.
+
 ### `version_output.py` — versioned render slots (stdlib only)
 
 Reserve the next sequential output version (`v1`, `v2`, ...), snapshot the

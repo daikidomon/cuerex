@@ -1,3 +1,5 @@
+> 🌐 Language: **English** | [日本語](./CLIP_TIMELINE_DESIGN.ja.md)
+
 # Cuerex clip-sequence timeline — Design (B)
 
 Status: **design**, not yet implemented. Scope: generalize Cuerex's base

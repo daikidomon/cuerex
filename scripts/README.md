@@ -1,3 +1,5 @@
+> 🌐 Language: **English** | [日本語](./README.ja.md)
+
 # Cuerex helper scripts
 
 Python helpers invoked by the Cuerex skills (via Bash) to produce the data

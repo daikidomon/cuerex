@@ -1,3 +1,5 @@
+> 🌐 Language: **English** | [日本語](./COMPOSE_DESIGN.ja.md)
+
 # Cuerex `compose` — Design (Phase 1)
 
 Status: **design**, not yet implemented. Scope: the `compose` edit mode only.

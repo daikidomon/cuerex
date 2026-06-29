@@ -1,3 +1,5 @@
+> 🌐 Language: **English** | [日本語](./ARCHITECTURE.ja.md)
+
 # Cuerex — Architecture & Data Contract
 
 Cuerex is a Claude Code plugin that turns a raw talking-head video into a

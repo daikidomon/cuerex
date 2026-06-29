@@ -47,11 +47,37 @@ the Remotion template.
 2. Add it as a Claude Code plugin (e.g. via your plugin marketplace/config, or by
    placing it in your Claude Code plugins directory). Once registered, the
    skills appear as `/cuerex-*` slash commands.
-3. Provide the prerequisites the scripts need: Python deps from
-   `scripts/requirements.txt` (faster-whisper, silero-vad, etc.), Node 22+/npm for
-   Remotion, `ffmpeg` on PATH, and API keys for the AssemblyAI (diarization) and
-   Gemini (images) paths. The optional `/cuerex-clip-gen` step additionally
-   uses [HyperFrames](https://github.com/heygen-com/hyperframes) via
+3. Install the local prerequisites:
+
+   ```bash
+   cd /path/to/cuerex
+   python3 -m venv .venv
+   source .venv/bin/activate
+   python -m pip install --upgrade pip
+   python -m pip install -r requirements.txt
+   ```
+
+   `requirements.txt` delegates to `scripts/requirements.txt`, which contains
+   the Python helper dependencies such as `faster-whisper`, `assemblyai`,
+   `torch`, `torchaudio`, `silero-vad`, `google-genai`, `soundfile`, and
+   `numpy`.
+4. Install the system/runtime prerequisites:
+
+   ```bash
+   # macOS
+   brew install ffmpeg
+
+   # Debian/Ubuntu
+   sudo apt-get install ffmpeg
+
+   node --version  # must be 22+
+   npm --version
+   ```
+
+   Set `ASSEMBLYAI_API_KEY` only when using diarization, and set
+   `GEMINI_API_KEY` or `GOOGLE_API_KEY` only when using image generation. The
+   optional `/cuerex-clip-gen` step additionally uses
+   [HyperFrames](https://github.com/heygen-com/hyperframes) via
    `npx hyperframes` (no install needed; needs Node 22+ and ffmpeg).
 
 Paths to bundled assets use `${CLAUDE_PLUGIN_ROOT}` — e.g.
@@ -220,9 +246,35 @@ Remotion テンプレートの複製ではなく、`presets/*.json`、`editmodes
 2. Claude Code プラグインとして登録します（プラグインマーケットプレイス/設定、または
    Claude Code のプラグインディレクトリへ配置）。登録するとスキルが `/cuerex-*`
    スラッシュコマンドとして現れます。
-3. スクリプトが必要とする前提を用意します: `scripts/requirements.txt` の Python 依存
-   （faster-whisper, silero-vad など）、Remotion 用の Node 22+/npm、PATH 上の
-   `ffmpeg`、AssemblyAI（話者分離）と Gemini（画像）パス用の API キー。任意の
+3. ローカルの前提パッケージを入れます:
+
+   ```bash
+   cd /path/to/cuerex
+   python3 -m venv .venv
+   source .venv/bin/activate
+   python -m pip install --upgrade pip
+   python -m pip install -r requirements.txt
+   ```
+
+   ルートの `requirements.txt` は `scripts/requirements.txt` を参照します。
+   Python ヘルパーで使う `faster-whisper`、`assemblyai`、`torch`、
+   `torchaudio`、`silero-vad`、`google-genai`、`soundfile`、`numpy` などは
+   ここで入ります。
+4. システム/実行環境の前提も用意します:
+
+   ```bash
+   # macOS
+   brew install ffmpeg
+
+   # Debian/Ubuntu
+   sudo apt-get install ffmpeg
+
+   node --version  # 22+ が必要
+   npm --version
+   ```
+
+   話者分離を使う場合だけ `ASSEMBLYAI_API_KEY`、画像生成を使う場合だけ
+   `GEMINI_API_KEY` または `GOOGLE_API_KEY` を設定します。任意の
    `/cuerex-clip-gen` ステップは追加で `npx hyperframes`
    （[HyperFrames](https://github.com/heygen-com/hyperframes)）を使います
    （インストール不要・Node 22+ と ffmpeg が必要）。

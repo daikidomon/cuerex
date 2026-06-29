@@ -7,7 +7,11 @@ they only emit JSON. See `../ARCHITECTURE.md` for the full data contract.
 ## Setup
 
 ```bash
-pip install -r requirements.txt
+# From the repository root:
+python -m pip install -r requirements.txt
+
+# Or from this scripts directory:
+python -m pip install -r requirements.txt
 ```
 
 Requires **Python 3.10+**.
@@ -178,6 +182,84 @@ snapshotted files). The version number is the highest existing `out/vN/` + 1.
 Use `--project DIR` to point at a project root other than the cwd, or `--out
 DIR` to change the output directory. Progress goes to stderr; only the MP4 path
 is printed to stdout. No external dependencies.
+
+### `edit_ops.py` — dry-run/apply edit operations (stdlib only)
+
+Validate, preview, and apply `.cuerex/edit-ops.json`.
+Phase 3 supports `update_telop` dry-run/apply against
+`src/data/telopData.json`, plus `add_se` dry-run validation. Dry-run never
+writes files; apply writes only after the same validation passes.
+
+```bash
+python scripts/edit_ops.py dry-run .cuerex/edit-ops.json --project .
+python scripts/edit_ops.py apply .cuerex/edit-ops.json --project .
+```
+
+Example op:
+
+```json
+[
+  {
+    "id": "op_001",
+    "type": "update_telop",
+    "targetId": "t12",
+    "patch": { "template": "red", "animation": "charByChar" },
+    "reason": "Make this telop more emphatic"
+  }
+]
+```
+
+Example SE dry-run op:
+
+```json
+[
+  {
+    "id": "op_se_001",
+    "type": "add_se",
+    "at": 5.7,
+    "src": "se/pop.mp3",
+    "volume": 0.72,
+    "reason": "Punctuate the punchline"
+  }
+]
+```
+
+Both dry-run and apply print a semantic diff:
+
+```text
+01. update_telop t12
+    before: 00:00:14.860 - 00:00:16.720 "..."
+    after : 00:00:14.860 - 00:00:16.720 "..."
+    template  'cruelNavy' -> 'red'
+    animation 'fadeOnly' -> 'charByChar'
+
+Files that would change:
+  - src/data/telopData.json
+
+No files were written.
+```
+
+`add_se` dry-run prints the intended sound effect insertion:
+
+```text
+01. add_se op_se_001
+    reason: Punctuate the punchline
+    at      00:00:05.700
+    src     'se/pop.mp3'
+    volume  0.72
+    apply   not supported in Phase 3
+
+Files that would change:
+  - src/data/seData.ts
+```
+
+Validation checks include target id existence, allowed telop template/animation
+values, non-negative times, and `end > start`. `add_se` additionally checks
+`src/data/seData.ts` presence, relative asset paths under `public/`, allowed
+audio extensions, asset existence such as `public/se/pop.mp3`, and volume
+range `0..1`. Unsupported op types fail in Phase 3 instead of being ignored.
+`apply` writes `src/data/telopData.json` atomically and does nothing when
+validation fails, the patch is a no-op, or the op type is dry-run only.
 
 ### `check_boundary.py` — engine/template separation guard (stdlib only)
 

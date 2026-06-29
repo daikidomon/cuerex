@@ -1,0 +1,7 @@
+# Install Python helper-script dependencies from the repository root:
+#
+#   python -m pip install -r requirements.txt
+#
+# The actual dependency list lives with the helper scripts so script-level docs
+# and root-level installs stay in sync.
+-r scripts/requirements.txt

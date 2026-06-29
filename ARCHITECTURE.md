@@ -312,6 +312,26 @@ Required behavior:
 - **Render uses project data, not ops.** The final MP4 is produced from updated
   project data. Edit ops are planning/history, not a render layer.
 
+Phase 3 implementation is still intentionally narrow:
+
+```bash
+python scripts/edit_ops.py dry-run .cuerex/edit-ops.json --project .
+python scripts/edit_ops.py apply .cuerex/edit-ops.json --project .
+```
+
+Supported now:
+
+- `update_telop`: dry-run and apply. Reads/writes `src/data/telopData.json`,
+  validates the patch, and prints a semantic diff.
+- `add_se`: dry-run only. Validates the timestamp, volume, audio extension,
+  `src/data/seData.ts` presence, and that the referenced asset exists under
+  `public/`. `apply` rejects this op type and writes nothing.
+
+`dry-run` never writes files. `apply` writes only `src/data/telopData.json`
+after the same validation passes. Non-telop apply remains blocked until the
+corresponding data files are made safe to rewrite as structured data rather
+than ad hoc TypeScript text.
+
 ### src/data/cutData.ts
 Kept segments; edited timeline = their concatenation in array order. `clipId`
 names which clip (from project-config `clips`) the segment comes from; omit it

@@ -91,6 +91,31 @@ python fix_transcript.py --dict typo_dict.json --learn corrections_to_add.json
 
 追加/更新されたエントリ数を表示します。外部依存なし。
 
+### `watch_video.py` — ウォッチパック: キーフレーム + グリッド + MANIFEST (ffmpeg + Pillow)
+
+素材動画を Claude が「見られる」**ウォッチパック**に変換します: ソース秒で命名されたシーン検出キーフレーム（`frames/t0012.4.jpg` = 12.4 秒）、`MM:SS.s` ラベル付きの時系列 3×3 コンタクトシートグリッド、既存の Cuerex transcript をタイムテキストとして埋め込んだ `MANIFEST.txt`。`/cuerex-cut` の前に `/cuerex-watch` が使用します。`PATH` 上に `ffmpeg`/`ffprobe` と Pillow が必要です。API キー不要。フレーム抽出/重複排除/グリッドの手法は [claude-real-video](https://github.com/HUANGCHIHHUNGLeo/claude-real-video)（MIT）を移植したものです。
+
+```bash
+python watch_video.py --input public/source/main.mp4 --out work/watch/main \
+    --transcript transcript_fixed.json --why "撮り直しと視覚的な見せ場を把握"
+```
+
+| フラグ | デフォルト | 備考 |
+|------|---------|-------|
+| `--input` | — | 対象の動画ファイル（必須） |
+| `--out` | — | ウォッチパック出力ディレクトリ（必須; 自動作成） |
+| `--why` | — | 視聴レンズ。MANIFEST.txt の冒頭に記載 |
+| `--transcript` | — | Cuerex `Transcript` JSON を `[MM:SS-MM:SS] text` 行として埋め込み |
+| `--scene` | `0.30` | ffmpeg シーン変化しきい値 0..1（↓ でフレーム増） |
+| `--interval` | `1.0` | 密度フロア: N 秒ごとに最低 1 フレームを保証 |
+| `--max-frames` | `60` | 重複排除後の上限（タイムライン全体から均等間引き） |
+| `--dedup` | `8` | 直近 4 フレームとの最小ピクセル差分 %（これ以下は重複扱い） |
+| `--width` | `640` | フレームの**長辺**をこのサイズに縮小（縦動画対応） |
+| `--grid` | `3x3` | コンタクトシートのレイアウト COLSxROWS |
+| `--cell` | `480` | グリッドセルのバウンディングボックス px（縦横どちらも収まる） |
+
+ffmpeg の 1 パスで、シーン変化 OR 密度フロア周期のフレームを時系列のまま抽出します。`showinfo` が各フレームの `pts_time` を報告するため、ファイル名がソース秒に対応します（パース失敗時は警告付きで連番にフォールバック）。重複排除は直近 4 保持フレームとの実ピクセル差分（16×16 RGB 縮小）です。静的なトーキングヘッド素材でパックが薄すぎる場合は `--dedup 3 --interval 0.5` を使ってください。進捗は stderr へ、stdout は JSON 1 個（`manifest`、`grids`、`framesDir`、`frameCount`、`duration`）です。
+
 ### `generate_images.py` — Gemini 画像生成
 
 ```bash

@@ -495,6 +495,8 @@ export const bgmData: Bgm[];
 - `transcribe.py` — faster-whisper large-v3 → transcript.json（話者分離時は AssemblyAI にフォールバック）
 - `fix_transcript.py` — typo_dict.json を適用し、transcript_fixed.json + 訂正ログを出力。LLM パスは Claude が担当
 - `detect_vad.py` — Silero VAD → 発話・無音区間 JSON（カットスキル + Claude LLM が消費）
+- `watch_video.py` — 素材動画 → ウォッチパック（タイムスタンプ付きキーフレーム + コンタクトシート
+  グリッド + MANIFEST）。カット前に Claude が映像を確認できるようにする（`/cuerex-watch`）
 - `generate_images.py` — Gemini API 画像生成（フォーマット基準のアスペクト比）
 - `version_output.py` — 次の `out/vN/` スロットを確保し、データファイルをスナップショットし、
   ターゲット MP4 パスを出力（バージョン管理エクスポートにレンダースキルが使用）

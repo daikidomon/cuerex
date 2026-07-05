@@ -22,6 +22,8 @@ does not sound machine-gunned.
   for a multi-clip project — see ARCHITECTURE.md ## Clip sequence).
 - `project-config.json` (`clips`, if a multi-clip project).
 - `${CLAUDE_PLUGIN_ROOT}/scripts/detect_vad.py`.
+- `work/watch/<name>/` (optional) — a `/cuerex-watch` watch pack: visual
+  findings (MANIFEST + grids) on the same source-second clock.
 
 > **Flag names:** `detect_vad.py` uses `--input` and `--out` (not `--output`).
 
@@ -35,6 +37,12 @@ does not sound machine-gunned.
    so silences are detected within each clip's own clock.
 
 2. **LLM selection (Claude, no script).** Read `transcript_fixed.json` (+ VAD).
+   If a `/cuerex-watch` pack exists under `work/watch/`, read its MANIFEST and
+   grids too — visual evidence settles what text alone cannot: which retake
+   looks better, whether a long "silence" is actually a visual beat (a held-up
+   prop, a reaction) worth keeping, and video-only cut reasons (broken framing,
+   subject off-camera). If the footage is ambiguous from text and no pack
+   exists, suggest running `/cuerex-watch` first.
    Identify regions to REMOVE:
    - Filler words/sounds (えー, あの, um, uh).
    - Redo/retake regions (a sentence restarted; keep the good take).

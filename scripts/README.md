@@ -106,6 +106,44 @@ python fix_transcript.py --dict typo_dict.json --learn corrections_to_add.json
 
 Prints how many entries were added/updated. No external dependencies.
 
+### `watch_video.py` — watch pack: keyframes + grids + MANIFEST (ffmpeg + Pillow)
+
+Turn a source video into a **watch pack** so Claude can look at the footage:
+scene-aware keyframes named by source seconds (`frames/t0012.4.jpg` = 12.4s),
+chronological 3×3 contact-sheet grids with `MM:SS.s` cell labels, and a
+`MANIFEST.txt` that inlines an existing Cuerex transcript as timed text. Used
+by `/cuerex-watch` before `/cuerex-cut`. Needs `ffmpeg`/`ffprobe` on `PATH` and
+Pillow; no API keys. Frame extraction/dedup/grid approach adapted from
+[claude-real-video](https://github.com/HUANGCHIHHUNGLeo/claude-real-video) (MIT).
+
+```bash
+python watch_video.py --input public/source/main.mp4 --out work/watch/main \
+    --transcript transcript_fixed.json --why "spot retakes and visual beats"
+```
+
+| Flag | Default | Notes |
+|------|---------|-------|
+| `--input` | — | Video file to watch (required) |
+| `--out` | — | Watch-pack output directory (required; created) |
+| `--why` | — | Viewing lens, written at the top of MANIFEST.txt |
+| `--transcript` | — | Cuerex `Transcript` JSON inlined as `[MM:SS-MM:SS] text` lines |
+| `--scene` | `0.30` | ffmpeg scene-change threshold 0..1 (↓ keeps more frames) |
+| `--interval` | `1.0` | Density floor: guarantee ≥1 frame every N seconds |
+| `--max-frames` | `60` | Cap after dedup (uniform thinning across the timeline) |
+| `--dedup` | `8` | Min % pixel change vs the last 4 kept frames to count as new |
+| `--width` | `640` | Scale the frame's **long** side to this (portrait-safe) |
+| `--grid` | `3x3` | Contact-sheet layout COLSxROWS |
+| `--cell` | `480` | Grid cell bounding box in px (either orientation fits) |
+
+One chronological ffmpeg pass keeps a frame on every scene change OR at the
+density-floor cadence; `showinfo` reports each kept frame's `pts_time` so
+filenames map back to source seconds (falls back to index names with a warning
+if parsing fails). Dedup is a real pixel diff (16×16 RGB downscale) against a
+sliding window of the last 4 kept frames. For static talking-head footage where
+the pack comes back too sparse, use `--dedup 3 --interval 0.5`. Progress goes
+to stderr; stdout is one JSON object (`manifest`, `grids`, `framesDir`,
+`frameCount`, `duration`).
+
 ### `generate_images.py` — Gemini image generation
 
 ```bash

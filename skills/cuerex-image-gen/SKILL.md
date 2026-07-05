@@ -20,7 +20,9 @@ edited timeline as `src/data/insertImageData.ts` pointing at `public/images/*`.
 1. **Find image-insertion points (Claude).** Read `telopData.ts` and the
    transcript. Pick beats where a visual concretely helps: a named object,
    place, product, concept, or a comparison. Avoid over-inserting; favor moments
-   with screen space and a clear subject.
+   with screen space and a clear subject. If a `/cuerex-watch` pack exists
+   (`work/watch/<name>/`), check its grids so an inserted image doesn't cover
+   important on-screen action (a held-up prop, a gesture).
 
 2. **Build prompts (Claude).** For each chosen point write a concise, concrete
    Gemini image prompt. Assemble a batch manifest (one entry per image) with an

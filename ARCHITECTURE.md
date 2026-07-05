@@ -497,6 +497,8 @@ composition (`src/ThumbnailCard.tsx` + `src/data/thumbnailData.ts`) via
 - `transcribe.py` — faster-whisper large-v3 → transcript.json (AssemblyAI fallback when diarization)
 - `fix_transcript.py` — apply typo_dict.json, emit transcript_fixed.json + corrections log; LLM pass done by Claude
 - `detect_vad.py` — silero-vad → speech/silence intervals JSON (consumed by cut skill + Claude LLM)
+- `watch_video.py` — source video → watch pack (timestamped keyframes + contact-sheet
+  grids + MANIFEST) so Claude can look at the footage before cutting (`/cuerex-watch`)
 - `generate_images.py` — Gemini API image generation with format-driven aspect ratio
 - `version_output.py` — reserve the next `out/vN/` slot, snapshot the data files,
   print the target MP4 path (used by the render skill for versioned exports)

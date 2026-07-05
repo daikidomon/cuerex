@@ -19,6 +19,9 @@ silero-vad>=5.1,<6.0               # optional convenience wrapper; torch.hub als
 # --- Image generation (generate_images.py) -----------------------------------
 google-genai>=0.3.0,<2.0.0         # Gemini image generation
 
+# --- Video watching (watch_video.py) ------------------------------------------
+Pillow>=10.0,<12.0                 # frame dedup + contact-sheet grids
+
 # --- Shared audio / numeric --------------------------------------------------
 soundfile>=0.12.1,<1.0.0
 numpy>=1.24,<3.0

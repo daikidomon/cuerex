@@ -88,6 +88,7 @@ Remotion テンプレートの複製ではなく、`presets/*.json`、`editmodes
 /cuerex-init            # ヒアリング: プリセット, 名前, 素材パス, 言語, 話者分離
 /cuerex-transcribe      # → transcript.json
 /cuerex-transcript-fix  # → transcript_fixed.json（+ typo_dict.json を成長）
+/cuerex-watch           # 任意 → work/watch/（Claude が素材を視聴: キーフレームグリッド + カット所見）
 /cuerex-cut             # → src/data/cutData.ts
 /cuerex-subtitles       # → src/data/telopData.ts（+ segmentTitleData.ts）
 /cuerex-image-gen       # → src/data/insertImageData.ts（+ public/images/）

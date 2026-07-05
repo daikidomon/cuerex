@@ -45,6 +45,7 @@ const SingleClip: React.FC<{ clip: InsertClip }> = ({ clip }) => {
     <AbsoluteFill style={positionStyle(clip.position)}>
       <OffthreadVideo
         src={src}
+        startFrom={secToFrames(clip.sourceStart ?? 0)}
         muted={clip.muted ?? true}
         style={{
           width: isFullscreen ? "100%" : width * clip.widthPct,

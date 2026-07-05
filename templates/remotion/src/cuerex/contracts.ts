@@ -96,6 +96,7 @@ export interface InsertClip {
   position: "center" | "top" | "bottom" | "topRight" | "bottomRight" | "fullscreen";
   animation?: TelopAnimation; // entrance animation of the clip container
   muted?: boolean; // default true; set false to keep the clip's own audio
+  sourceStart?: number; // source-time trim-in seconds (default 0)
 }
 
 // --- Audio (sound effects / background music) ------------------------------
@@ -104,12 +105,19 @@ export interface Se {
   at: number;
   src: string; // public/se/...
   volume?: number;
+  end?: number; // edited-timeline end sec (editor extension: trim + fadeOut anchor)
+  fadeIn?: number; // seconds (editor extension)
+  fadeOut?: number; // seconds (editor extension; requires end)
 }
 
 export interface Bgm {
   src: string; // public/bgm/...
   volume: number;
   start: number;
+  id?: string; // editor extension (stable addressing)
+  end?: number; // edited-timeline end sec (editor extension: bounds the loop)
+  fadeIn?: number; // seconds (editor extension)
+  fadeOut?: number; // seconds (editor extension; requires end)
 }
 
 // --- Thumbnail / title card -------------------------------------------------

@@ -15,11 +15,15 @@ interface SegmentMap {
   editedEnd: number;
 }
 
+/** Playback rate of a segment; edited time advances source time at this rate. */
+export const segSpeed = (seg: KeepSegment): number =>
+  seg.speed && seg.speed > 0 ? seg.speed : 1;
+
 function buildMap(segments: KeepSegment[]): SegmentMap[] {
   const map: SegmentMap[] = [];
   let editedCursor = 0;
   for (const seg of segments) {
-    const duration = Math.max(0, seg.sourceEnd - seg.sourceStart);
+    const duration = Math.max(0, (seg.sourceEnd - seg.sourceStart) / segSpeed(seg));
     map.push({
       seg,
       duration,
@@ -53,7 +57,7 @@ export function editedToSource(t: number): SourcePoint {
     if (clamped >= m.editedStart && clamped < m.editedEnd) {
       return {
         clipId: m.seg.clipId ?? "main",
-        sec: m.seg.sourceStart + (clamped - m.editedStart),
+        sec: m.seg.sourceStart + (clamped - m.editedStart) * segSpeed(m.seg),
       };
     }
   }
@@ -70,7 +74,7 @@ export function sourceToEdited(clipId: string, t: number): number | null {
   for (const m of segmentMap) {
     if ((m.seg.clipId ?? "main") !== clipId) continue;
     if (t >= m.seg.sourceStart && t < m.seg.sourceEnd) {
-      return m.editedStart + (t - m.seg.sourceStart);
+      return m.editedStart + (t - m.seg.sourceStart) / segSpeed(m.seg);
     }
   }
   return null;

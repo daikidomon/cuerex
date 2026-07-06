@@ -84,6 +84,11 @@ export interface KeepSegment {
   sourceStart: number;
   sourceEnd: number;
   reason?: string;
+  /**
+   * Playback rate (editor extension). 2 = 2x fast, 0.5 = slow motion.
+   * Edited duration of the segment = (sourceEnd - sourceStart) / speed.
+   */
+  speed?: number;
 }
 
 // --- Composition (which source, in what box, over time) --------------------

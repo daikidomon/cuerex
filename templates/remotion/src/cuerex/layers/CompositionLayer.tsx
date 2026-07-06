@@ -8,6 +8,7 @@ import {
   editedToSource,
   secToFrames,
   segmentMap,
+  segSpeed,
 } from "../timeline";
 
 /**
@@ -144,6 +145,7 @@ export const CompositionLayer: React.FC = () => {
                       <OffthreadVideo
                         src={src}
                         startFrom={Math.max(0, secToFrames(es.sec - regionOffset(r)))}
+                        playbackRate={segSpeed(m.seg)}
                         muted
                         style={mediaStyle}
                       />

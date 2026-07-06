@@ -1,7 +1,7 @@
 import React from "react";
 import { Audio, Sequence, staticFile } from "remotion";
 import { clipById, clipPathById, resolved } from "../config";
-import { secToFrames, segmentMap } from "../timeline";
+import { secToFrames, segmentMap, segSpeed } from "../timeline";
 
 /**
  * Plays a single continuous audio track (the chosen `audioTrack`), time-warped
@@ -41,6 +41,7 @@ export const AudioTrackLayer: React.FC = () => {
               <Audio
                 src={fileSrc(clipPathById(id))}
                 startFrom={Math.max(0, secToFrames(m.seg.sourceStart))}
+                playbackRate={segSpeed(m.seg)}
               />
             </Sequence>
           );
@@ -64,7 +65,11 @@ export const AudioTrackLayer: React.FC = () => {
           durationInFrames={Math.max(1, secToFrames(m.duration))}
           name={`audio-${i}`}
         >
-          <Audio src={src} startFrom={Math.max(0, secToFrames(m.seg.sourceStart - offset))} />
+          <Audio
+            src={src}
+            startFrom={Math.max(0, secToFrames(m.seg.sourceStart - offset))}
+            playbackRate={segSpeed(m.seg)}
+          />
         </Sequence>
       ))}
     </>

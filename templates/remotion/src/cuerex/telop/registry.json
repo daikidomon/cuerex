@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "genres": {
+    "classic": "クラシック（従来）",
+    "business": "ビジネス・解説",
+    "news": "ニュース・報道",
+    "variety": "エンタメ・バラエティ",
+    "negative": "ネガ・不穏",
+    "cool": "かっこいい・シネマ",
+    "cute": "かわいい・ポップ"
+  },
+  "templates": [
+    {
+      "id": "whiteBlue",
+      "genre": "classic",
+      "label": "白文字青フチ",
+      "description": "Cuerex初期からの標準字幕。癖が少なく、説明系でも使いやすい。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "fadeOnly",
+      "sampleText": "これは定番テロップです",
+      "useCases": ["標準字幕", "説明", "汎用"]
+    },
+    {
+      "id": "whiteBlueV2",
+      "genre": "classic",
+      "label": "青ボックス白文字",
+      "description": "青い座布団で読みやすさを優先する標準字幕。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "fadeOnly",
+      "sampleText": "これは定番テロップです",
+      "useCases": ["標準字幕", "解説", "読みやすさ優先"]
+    },
+    {
+      "id": "blackOnWhite",
+      "genre": "business",
+      "label": "白座布団黒文字",
+      "description": "資料感のある白背景テロップ。余白があり情報を落ち着いて見せられる。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "fadeOnly",
+      "sampleText": "重要なのは継続することです",
+      "useCases": ["説明", "補足", "資料風"]
+    },
+    {
+      "id": "bizNavyBand",
+      "genre": "business",
+      "label": "紺帯アクセント",
+      "description": "ビジネス/講義向けの紺帯。金のアクセントで章タイトルにも向く。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "fadeOnly",
+      "sampleText": "重要なのは継続することです",
+      "useCases": ["講義", "章タイトル", "要点"]
+    },
+    {
+      "id": "bizWhiteBand",
+      "genre": "business",
+      "label": "白帯アクセント",
+      "description": "明るい背景にも載せやすい白帯。箇条書きや要点整理に向く。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "slideFromLeft",
+      "sampleText": "重要なのは継続することです",
+      "useCases": ["箇条書き", "要点", "解説"]
+    },
+    {
+      "id": "markerYellow",
+      "genre": "business",
+      "label": "黄色マーカー",
+      "description": "キーワードや数字を蛍光ペン風に強調するテンプレート。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "wipeRight",
+      "sampleText": "利益率 47%",
+      "useCases": ["強調ワード", "数字", "専門用語"]
+    },
+    {
+      "id": "bizBlackBand",
+      "genre": "business",
+      "label": "半透明黒帯",
+      "description": "映像を活かしながら長めの説明を読ませる黒帯字幕。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "fadeOnly",
+      "sampleText": "これ、言っていいのか迷ったんですが",
+      "useCases": ["導入", "説明", "引用"]
+    },
+    {
+      "id": "newsLowerThird",
+      "genre": "news",
+      "label": "ニュース帯",
+      "description": "情報番組風のローワーサード。項目紹介や人物紹介に使う。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "slideFromLeft",
+      "sampleText": "本日の重大発表はこちら",
+      "useCases": ["ニュース", "項目紹介", "人物紹介"]
+    },
+    {
+      "id": "breakingRed",
+      "genre": "news",
+      "label": "速報赤帯",
+      "description": "速報・緊急感・速報パロディ用の赤帯。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "zoomPunch",
+      "sampleText": "速報 生配信が決定",
+      "useCases": ["速報", "告知", "緊急感"]
+    },
+    {
+      "id": "varietyYellow",
+      "genre": "variety",
+      "label": "黄色ツッコミ文字",
+      "description": "黄文字+黒フチの汎用ツッコミ。短い返しに使う。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "popIn",
+      "sampleText": "いや、なんでやねん",
+      "useCases": ["軽いツッコミ", "茶々入れ", "短いオチ"]
+    },
+    {
+      "id": "varietyDouble",
+      "genre": "variety",
+      "label": "白文字二重フチ",
+      "description": "白文字に黒+黄色の袋文字。強いリアクションやオチに使う。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "popIn",
+      "sampleText": "えぇぇ!?まさかの結果",
+      "useCases": ["強ツッコミ", "リアクション", "オチ"]
+    },
+    {
+      "id": "popShadow",
+      "genre": "variety",
+      "label": "ポップ立体影",
+      "description": "青いずらし影でポップに見せる大文字フック。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "dropIn",
+      "sampleText": "9割が知らない事実",
+      "useCases": ["冒頭フック", "ランキング", "強調"]
+    },
+    {
+      "id": "hammerCallout",
+      "genre": "variety",
+      "label": "黄色ツッコミ札",
+      "description": "ピコピコハンマーSEと同時に出す、黄色背景+黒太文字の説明札。年代別・比較系Shortsで解決方法やオチをビシッと読ませる。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "none",
+      "sampleText": "分厚い\nマニュアルを読む",
+      "useCases": ["ツッコミ", "解決方法表示", "比較ショート", "オチ説明"],
+      "recommendedSe": ["piko-hammer"]
+    },
+    {
+      "id": "varietyWhite",
+      "genre": "variety",
+      "label": "白文字黒フチ",
+      "description": "バラエティの基本となる白文字黒フチ字幕。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "popIn",
+      "sampleText": "まさかの神展開!?",
+      "useCases": ["通常バラエティ字幕", "説明", "リアクション"]
+    },
+    {
+      "id": "varietyPink",
+      "genre": "variety",
+      "label": "ピンク白フチ",
+      "description": "かわいさや軽い皮肉を出すピンク文字。ツッコミの別色にも使える。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "popIn",
+      "sampleText": "返信きたと思ったら\n環境を聞かれる",
+      "useCases": ["軽いツッコミ", "補足", "かわいい強調"]
+    },
+    {
+      "id": "red",
+      "genre": "variety",
+      "label": "赤文字白フチ",
+      "description": "怒り・強調・強ツッコミ用の赤文字。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "zoomPunch",
+      "sampleText": "何してくれてんねん!!",
+      "useCases": ["怒り", "強調", "強ツッコミ"]
+    },
+    {
+      "id": "orangeGradient",
+      "genre": "variety",
+      "label": "オレンジ強調",
+      "description": "温度感のある強調テロップ。山場前のあおりにも使う。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "zoomPunch",
+      "sampleText": "この後、まさかの展開が…!",
+      "useCases": ["あおり", "強調", "予告"]
+    },
+    {
+      "id": "cruelNavy",
+      "genre": "negative",
+      "label": "紺座布団ネガ",
+      "description": "ネガティブ・不穏・問題提起を落ち着いて見せる紺背景。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "fadeOnly",
+      "sampleText": "ザワザワ…",
+      "useCases": ["不穏", "問題提起", "警告"]
+    },
+    {
+      "id": "purpleGradient",
+      "genre": "negative",
+      "label": "紫グラデネガ",
+      "description": "ショックや落ち込みを漫画的に見せる紫系テロップ。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "fadeOnly",
+      "sampleText": "ガーン…",
+      "useCases": ["ショック", "失敗", "絶望"]
+    },
+    {
+      "id": "coolMincho",
+      "genre": "cool",
+      "label": "白明朝シネマ",
+      "description": "字間を広げた明朝体。Vlogタイトルや回想に使う。",
+      "fontRole": "mincho",
+      "suggestedAnimation": "blurIn",
+      "sampleText": "京都、朝の静寂",
+      "useCases": ["Vlog", "回想", "タイトル"]
+    },
+    {
+      "id": "cinemaSubtitle",
+      "genre": "cool",
+      "label": "映画字幕",
+      "description": "小さめで細身の映画字幕風。余韻や状況説明に向く。",
+      "fontRole": "thin-gothic",
+      "suggestedAnimation": "tracking",
+      "sampleText": "OSAKA - 18:00",
+      "useCases": ["映画風", "状況説明", "余韻"]
+    },
+    {
+      "id": "neonCyan",
+      "genre": "cool",
+      "label": "シアンネオン",
+      "description": "ゲーム・夜・デジタル系の発光テロップ。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "fadeOnly",
+      "sampleText": "キラーン",
+      "useCases": ["ゲーム", "デジタル", "ひらめき"]
+    },
+    {
+      "id": "glitchRGB",
+      "genre": "cool",
+      "label": "RGBグリッチ",
+      "description": "RGBずれで壊れたデジタル感を出すテロップ。",
+      "fontRole": "gothic",
+      "suggestedAnimation": "shake",
+      "sampleText": "SYSTEM ERROR",
+      "useCases": ["ゲーム", "エラー", "デジタル"]
+    },
+    {
+      "id": "luxuryGold",
+      "genre": "cool",
+      "label": "高級ゴールド",
+      "description": "金色グラデーションの明朝。発表・絶景・高級感に使う。",
+      "fontRole": "mincho",
+      "suggestedAnimation": "blurIn",
+      "sampleText": "満場一致",
+      "useCases": ["発表", "絶景", "高級感"]
+    },
+    {
+      "id": "cuteMaruPink",
+      "genre": "cute",
+      "label": "丸ゴピンク袋文字",
+      "description": "ピンク+白フチのかわいい袋文字。",
+      "fontRole": "maru",
+      "suggestedAnimation": "charBounce",
+      "sampleText": "きょうも一日がんばろう",
+      "useCases": ["美容", "ペット", "かわいい強調"]
+    },
+    {
+      "id": "cafeBrown",
+      "genre": "cute",
+      "label": "カフェ茶色",
+      "description": "クリーム座布団と茶文字の柔らかい雰囲気。",
+      "fontRole": "maru",
+      "suggestedAnimation": "popIn",
+      "sampleText": "ほっと一息",
+      "useCases": ["日常", "カフェ", "柔らかい説明"]
+    },
+    {
+      "id": "cutePop",
+      "genre": "cute",
+      "label": "白文字ピンクフチ",
+      "description": "白文字+ピンク太フチのポップなテロップ。",
+      "fontRole": "maru",
+      "suggestedAnimation": "popIn",
+      "sampleText": "尊すぎる",
+      "useCases": ["かわいい", "推し", "明るい強調"]
+    },
+    {
+      "id": "handwriting",
+      "genre": "cute",
+      "label": "手書き風",
+      "description": "Klee系の手書き風文字。心の声や余韻に向く。",
+      "fontRole": "handwriting",
+      "suggestedAnimation": "fadeOnly",
+      "sampleText": "(絶対ウソだと思う)",
+      "useCases": ["心の声", "手書きメモ", "余韻"]
+    }
+  ]
+}

@@ -8,7 +8,7 @@ import {
 import { telopData } from "../../data/telopData";
 import type { Telop } from "../contracts";
 import { TELOP_TEMPLATES } from "../telop/templates";
-import { getAnimationStyle, charReveal } from "../telop/animations";
+import { getAnimationStyle, getPerCharStyle } from "../telop/animations";
 import { secToFrames } from "../timeline";
 import { resolved } from "../config";
 
@@ -20,12 +20,46 @@ const SingleTelop: React.FC<{ telop: Telop }> = ({ telop }) => {
   const Template = TELOP_TEMPLATES[telop.template];
   const containerStyle = getAnimationStyle(telop.animation, ctx);
 
-  const isCharByChar = telop.animation === "charByChar";
+  const perCharStyle = getPerCharStyle(telop.animation);
   const chars = Array.from(telop.text);
+  const renderChar =
+    perCharStyle != null
+      ? (ch: string, i: number) => (
+          <span style={perCharStyle(i, chars.length, ctx)}>{ch}</span>
+        )
+      : undefined;
 
-  // Placement comes from the active preset's theme (../../presets/).
-  const { telopPosition, safeArea } = resolved.theme;
+  // Placement comes from the active common/style templates' theme.
+  const { telopPosition, safeArea, telopY, telopMaxWidthPct } = resolved.theme;
   const isCenter = telopPosition === "center";
+  const maxWidthPct =
+    typeof telopMaxWidthPct === "number"
+      ? Math.min(0.96, Math.max(0.5, telopMaxWidthPct))
+      : 0.9;
+  const absoluteY =
+    typeof telopY === "number" ? Math.min(0.9, Math.max(0.1, telopY)) : null;
+
+  if (absoluteY != null) {
+    return (
+      <AbsoluteFill style={{ textAlign: "center" }}>
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: `${absoluteY * 100}%`,
+            display: "flex",
+            justifyContent: "center",
+            transform: "translateY(-50%)",
+          }}
+        >
+          <div style={{ maxWidth: `${maxWidthPct * 100}%`, ...containerStyle }}>
+            <Template text={telop.text} renderChar={renderChar} />
+          </div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
 
   return (
     <AbsoluteFill
@@ -39,19 +73,8 @@ const SingleTelop: React.FC<{ telop: Telop }> = ({ telop }) => {
         textAlign: "center",
       }}
     >
-      <div style={{ maxWidth: "90%", ...containerStyle }}>
-        <Template
-          text={telop.text}
-          renderChar={
-            isCharByChar
-              ? (ch, i) => (
-                  <span style={{ opacity: charReveal(i, chars.length, ctx) }}>
-                    {ch}
-                  </span>
-                )
-              : undefined
-          }
-        />
+      <div style={{ maxWidth: `${maxWidthPct * 100}%`, ...containerStyle }}>
+        <Template text={telop.text} renderChar={renderChar} />
       </div>
     </AbsoluteFill>
   );

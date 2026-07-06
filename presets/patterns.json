@@ -1,0 +1,448 @@
+{
+  "version": 1,
+  "description": "編集演出パターン(レシピ)レジストリ。テロップ(template×animation)+映像エフェクト+SEヒントの定番コンボ。atSec はビート(演出の起点)からの相対秒。/cuerex-subtitles /cuerex-effects /cuerex-se が参照する。人間向けの解説: docs/EDIT_PATTERNS.ja.md、サンプル動画: scripts/render_catalog.py --only pattern",
+  "patterns": [
+    {
+      "id": "reaction-don",
+      "label": "ドン!ズーム(強ツッコミ)",
+      "genre": "variety",
+      "when": "衝撃発言・オチ・強いツッコミの瞬間",
+      "telop": { "template": "varietyDouble", "animation": "zoomPunch", "atSec": 0, "sampleText": "えぇぇ!?まさかの結果" },
+      "effects": [
+        { "type": "punchIn", "atSec": 0, "durSec": 1.5, "intensity": 0.6 },
+        { "type": "shake", "atSec": 0, "durSec": 0.7, "intensity": 0.4 },
+        { "type": "focusLines", "atSec": 0.1, "durSec": 1.4, "intensity": 0.5 }
+      ],
+      "se": "デデーン/バーン(テロップと同一フレーム必須)",
+      "notes": "テロップ・SE・ズームを完全同時に発火。乱発禁止(10分に1〜2回)。"
+    },
+    {
+      "id": "tsukkomi-light",
+      "label": "軽いツッコミ",
+      "genre": "variety",
+      "when": "ぼそっとした独り言ツッコミ・軽い笑い",
+      "telop": { "template": "varietyYellow", "animation": "popIn", "atSec": 0, "sampleText": "いや、なんでやねん" },
+      "effects": [],
+      "se": "ポン(軽い出現音)",
+      "notes": "ツッコミ三段活用の第1段。黄=汎用ツッコミ色。"
+    },
+    {
+      "id": "piko-hammer-callout",
+      "label": "ピコハン説明札",
+      "genre": "variety",
+      "when": "各パートの解決方法・比較項目・オチ説明をピコピコハンマーSEでビシッと見せる瞬間",
+      "telop": { "template": "hammerCallout", "animation": "none", "atSec": 0, "sampleText": "分厚い\nマニュアルを読む" },
+      "effects": [],
+      "se": "ピコピコハンマー(テロップと同一フレーム必須)",
+      "notes": "黄色札をSEと完全同期で出す。説明は原則2行まで。年代ラベルや下部UIと重ならないよう共通テンプレートのtelopY/安全領域を優先する。"
+    },
+    {
+      "id": "tsukkomi-strong",
+      "label": "怒りツッコミ",
+      "genre": "variety",
+      "when": "明確な怒り・場を制する強いツッコミ",
+      "telop": { "template": "red", "animation": "zoomPunch", "atSec": 0, "sampleText": "何してくれてんねん!!" },
+      "effects": [{ "type": "shake", "atSec": 0, "durSec": 0.7, "intensity": 0.5 }],
+      "se": "バーン!",
+      "notes": "三段活用の第2〜3段。赤=怒り。第3段は極太+シェイクで最大火力。"
+    },
+    {
+      "id": "suberi",
+      "label": "スベり・虚無",
+      "genre": "variety",
+      "when": "滑った時・企画失敗・虚無の間",
+      "telop": { "template": "cinemaSubtitle", "animation": "shake", "atSec": 0.5, "sampleText": "(スベった…)" },
+      "effects": [{ "type": "monochrome", "atSec": 0.5, "durSec": 3.0, "intensity": 0.5 }],
+      "se": "チーン…(BGMを直前で急停止)",
+      "notes": "失敗発生→0.5〜1秒の間→演出発火。細字・寒色・白黒化で脱力感。数秒沈黙を残す。"
+    },
+    {
+      "id": "kaisou",
+      "label": "回想(セピア)",
+      "genre": "variety",
+      "when": "過去シーンの引用・伏線回収・ネタばらし",
+      "telop": { "template": "coolMincho", "animation": "fadeOnly", "atSec": 0.4, "sampleText": "〜 3時間前 〜" },
+      "effects": [
+        { "type": "flashWhite", "atSec": 0, "durSec": 0.3, "intensity": 0.5 },
+        { "type": "sepia", "atSec": 0.2, "durSec": 4.0, "intensity": 0.5 },
+        { "type": "vignette", "atSec": 0.2, "durSec": 4.0, "intensity": 0.4 }
+      ],
+      "se": "シュイーン(回想入りトランジション音)+オルゴール系BGM",
+      "notes": "入りは白フラッシュで「今は過去」と明示。時制テロップは明朝体。戻りで色と音を一気に復帰。"
+    },
+    {
+      "id": "replay",
+      "label": "リプレイ(もう一度)",
+      "genre": "variety",
+      "when": "決定的瞬間・面白い動きの繰り返し",
+      "telop": { "template": "varietyWhite", "animation": "popIn", "atSec": 0.3, "sampleText": "もう一度見てみましょう" },
+      "effects": [
+        { "type": "flashWhite", "atSec": 0, "durSec": 0.3, "intensity": 0.5 },
+        { "type": "zoomIn", "atSec": 0.3, "durSec": 2.5, "intensity": 0.5 }
+      ],
+      "se": "キュルキュル(巻き戻し音)→2回目の衝撃SE",
+      "notes": "カットをコピーして繰り返し(cutData側)。2回目以降はズーム・スローで擦る。"
+    },
+    {
+      "id": "kokoro-no-koe",
+      "label": "心の声",
+      "genre": "variety",
+      "when": "本音の代弁・製作者の茶々入れ",
+      "telop": { "template": "handwriting", "animation": "fadeOnly", "atSec": 0, "sampleText": "(絶対ウソだと思う)" },
+      "effects": [],
+      "se": "ポワン(小さめ)",
+      "notes": "会話テロップとデザインを明確に分ける。カッコ書き・画面端に小さく。"
+    },
+    {
+      "id": "gion-gaan",
+      "label": "擬音:ガーン(ショック)",
+      "genre": "variety",
+      "when": "ショック・絶望の漫画的誇張",
+      "telop": { "template": "purpleGradient", "animation": "dropIn", "atSec": 0, "sampleText": "ガーン…" },
+      "effects": [
+        { "type": "monochrome", "atSec": 0, "durSec": 1.8, "intensity": 0.4 },
+        { "type": "vignette", "atSec": 0, "durSec": 1.8, "intensity": 0.5 }
+      ],
+      "se": "ガーン(ピアノ低音)",
+      "notes": "オノマトペをデカ載せ+対応SE同時。顔への影演出の代替に暗ビネット。"
+    },
+    {
+      "id": "gion-kiraan",
+      "label": "擬音:キラーン(ひらめき)",
+      "genre": "variety",
+      "when": "ひらめき・目の輝き・ドヤ顔",
+      "telop": { "template": "neonCyan", "animation": "popIn", "atSec": 0, "sampleText": "キラーン✧" },
+      "effects": [{ "type": "sparkle", "atSec": 0, "durSec": 1.6, "intensity": 0.6 }],
+      "se": "キラーン(光SE)",
+      "notes": "光フレアの代替にキラキラ粒子。"
+    },
+    {
+      "id": "zawazawa",
+      "label": "ザワザワ(不穏)",
+      "genre": "variety",
+      "when": "不穏な空気・嫌な予感",
+      "telop": { "template": "cruelNavy", "animation": "shake", "atSec": 0, "sampleText": "ザワザワ…" },
+      "effects": [{ "type": "vignette", "atSec": 0, "durSec": 3.0, "intensity": 0.6 }],
+      "se": "ざわめき(ざわ…ざわ…)",
+      "notes": "テロップを小刻みに揺らし続ける+四隅を暗く。"
+    },
+    {
+      "id": "aori-yokoku",
+      "label": "引っ張り予告(この後…)",
+      "genre": "variety",
+      "when": "山場直前の引き・次パート予告",
+      "telop": { "template": "orangeGradient", "animation": "zoomPunch", "atSec": 0, "sampleText": "この後、まさかの展開が…!" },
+      "effects": [
+        { "type": "blur", "atSec": 0, "durSec": 2.0, "intensity": 0.3 },
+        { "type": "zoomIn", "atSec": 0, "durSec": 2.0, "intensity": 0.5 }
+      ],
+      "se": "ドドン(ヒキ音)+あおりナレーション",
+      "notes": "答えの直前で切る。背景ブラーはモザイク/目線隠しの代替。乱用は視聴者離れの元。"
+    },
+    {
+      "id": "obi-news",
+      "label": "帯テロップ(ニュース)",
+      "genre": "news",
+      "when": "項目紹介・要点提示・トピック転換",
+      "telop": { "template": "newsLowerThird", "animation": "slideFromLeft", "atSec": 0, "sampleText": "本日の重大発表はこちら" },
+      "effects": [],
+      "se": "シュッ(帯イン)→ポン(文字、0.5テンポ遅れ)",
+      "notes": "帯の色でカテゴリを分ける(赤=注意、青=データ)。"
+    },
+    {
+      "id": "sokuhou",
+      "label": "速報",
+      "genre": "news",
+      "when": "緊急感の演出・速報パロディ",
+      "telop": { "template": "breakingRed", "animation": "wipeRight", "atSec": 0.15, "sampleText": "速報 生配信が決定" },
+      "effects": [{ "type": "flashWhite", "atSec": 0, "durSec": 0.25, "intensity": 0.5 }],
+      "se": "速報チャイム風アタック",
+      "notes": "バラエティでは緊急感のパロディとして使う型。"
+    },
+    {
+      "id": "name-super",
+      "label": "出演者名スーパー",
+      "genre": "news",
+      "when": "人物の初登場・再登場時の紹介",
+      "telop": { "template": "bizNavyBand", "animation": "slideFromLeft", "atSec": 0, "sampleText": "土門 大樹(開発者)" },
+      "effects": [],
+      "se": "ポン(小)",
+      "notes": "名前+肩書き。数秒表示して自動アウト。番組ロゴとデザイン統一。"
+    },
+    {
+      "id": "kyocho-word",
+      "label": "強調ワード(マーカー)",
+      "genre": "business",
+      "when": "結論・数字・専門用語の刷り込み",
+      "telop": { "template": "markerYellow", "animation": "zoomPunch", "atSec": 0, "sampleText": "利益率 47%" },
+      "effects": [],
+      "se": "ビシッ/キラッ",
+      "notes": "発声した瞬間に同期。キーワードのみ色替え+一瞬拡大。"
+    },
+    {
+      "id": "chapter-card",
+      "label": "章タイトルカード",
+      "genre": "business",
+      "when": "トピック転換・チャプター区切り",
+      "telop": { "template": "bizNavyBand", "animation": "tracking", "atSec": 0.3, "sampleText": "第1章 なぜ失敗するのか" },
+      "effects": [{ "type": "flashBlack", "atSec": 0, "durSec": 0.35, "intensity": 0.6 }],
+      "se": "シャキーン/ドン+BGM切り替え",
+      "notes": "1.5〜3秒表示で頭をリセットさせる。概要欄チャプターと連動。"
+    },
+    {
+      "id": "point-tsumiage",
+      "label": "要点積み上げ(箇条書き)",
+      "genre": "business",
+      "when": "「ポイントは3つ」型の列挙解説",
+      "telop": { "template": "bizWhiteBand", "animation": "slideFromLeft", "atSec": 0, "sampleText": "① まず結論から話す" },
+      "effects": [],
+      "se": "ポン(行ごとに同じ音)→最終行だけドン",
+      "notes": "telopDataに行ごとのエントリを追加し表示を重ねる。最後の行だけ色替え+強SE。"
+    },
+    {
+      "id": "hook-dekamoji",
+      "label": "冒頭フック(中央デカ文字)",
+      "genre": "shorts",
+      "when": "ショート動画の冒頭0〜2秒",
+      "telop": { "template": "popShadow", "animation": "zoomPunch", "atSec": 0, "sampleText": "9割が知らない事実" },
+      "effects": [{ "type": "punchIn", "atSec": 0, "durSec": 1.2, "intensity": 0.4 }],
+      "se": "ドン+BGMの盛り上がり頭を合わせる",
+      "notes": "問いかけ/逆張り/結論先出し/数字提示が定番文型。文字で1秒稼ぐ。静止させない。"
+    },
+    {
+      "id": "muon-text",
+      "label": "無音テキスト導入",
+      "genre": "shorts",
+      "when": "意味深な導入・考察系のフック",
+      "telop": { "template": "bizBlackBand", "animation": "fadeOnly", "atSec": 0, "sampleText": "これ、言っていいのか迷ったんですが…" },
+      "effects": [],
+      "se": "あえて無音(環境音のみ)→本編で音声開始",
+      "notes": "無音が脳内音読を誘発。1〜2秒だけ。"
+    },
+    {
+      "id": "countdown-rank",
+      "label": "ランキング番号カード",
+      "genre": "shorts",
+      "when": "「○○3選」ランキングの項目区切り",
+      "telop": { "template": "popShadow", "animation": "dropIn", "atSec": 0.15, "sampleText": "第 1 位" },
+      "effects": [{ "type": "flashWhite", "atSec": 0, "durSec": 0.25, "intensity": 0.5 }],
+      "se": "ドン!(1位発表前はドラムロール→溜め0.5秒)",
+      "notes": "下位から発表。1項目5〜15秒。1位は最も強い演出に。"
+    },
+    {
+      "id": "jikan-keika",
+      "label": "時間経過転換",
+      "genre": "shorts",
+      "when": "「3時間後」等の時間ジャンプ",
+      "telop": { "template": "bizBlackBand", "animation": "fadeOnly", "atSec": 0.25, "sampleText": "3時間後…" },
+      "effects": [{ "type": "flashBlack", "atSec": 0, "durSec": 0.4, "intensity": 0.7 }],
+      "se": "シュッ/ヒュン(場面転換音)+BGM切り替え",
+      "notes": "黒落ち→進行テロップで時間省略を明示。"
+    },
+    {
+      "id": "cinema-title",
+      "label": "シネマティックタイトル",
+      "genre": "cool",
+      "when": "Vlogオープニング・地名/タイトル表示",
+      "telop": { "template": "coolMincho", "animation": "blurIn", "atSec": 0.3, "sampleText": "京都、朝の静寂" },
+      "effects": [{ "type": "vignette", "atSec": 0, "durSec": 5.0, "intensity": 0.4 }],
+      "se": "環境音(波・街ノイズ)+BGMの立ち上がり",
+      "notes": "冒頭5〜10秒の世界観提示ゾーンで3秒前後表示。tracking アニメも好相性。"
+    },
+    {
+      "id": "flash-tenkan",
+      "label": "白フラッシュ転換",
+      "genre": "cool",
+      "when": "場面転換・ロケーション移動",
+      "telop": { "template": "cinemaSubtitle", "animation": "fadeOnly", "atSec": 0.3, "sampleText": "OSAKA — 18:00" },
+      "effects": [{ "type": "flashWhite", "atSec": 0, "durSec": 0.2, "intensity": 0.6 }],
+      "se": "フッ(ライザー音)+次シーンの環境音を0.5秒先行(Jカット)",
+      "notes": "BGMの小節変わりと転換を連動。フラッシュは2〜3フレームで短く。"
+    },
+    {
+      "id": "emo-ending",
+      "label": "エモ余韻(アウトロ)",
+      "genre": "cool",
+      "when": "動画終盤のまとめ・余韻パート",
+      "telop": { "template": "handwriting", "animation": "charByChar", "atSec": 0.5, "sampleText": "また、どこかで。" },
+      "effects": [
+        { "type": "sepia", "atSec": 0, "durSec": 5.0, "intensity": 0.35 },
+        { "type": "lightLeak", "atSec": 0, "durSec": 5.0, "intensity": 0.5 },
+        { "type": "zoomIn", "atSec": 0, "durSec": 5.0, "intensity": 0.3 }
+      ],
+      "se": "ローファイBGM+リバーブ環境音",
+      "notes": "彩度落とし+光漏れ+ゆるいズーム。1動画1回まで。"
+    },
+    {
+      "id": "kirakira-pururun",
+      "label": "キラキラ+ぷるんテロップ",
+      "genre": "cute",
+      "when": "商品名・お気に入りポイント・推し紹介",
+      "telop": { "template": "cuteMaruPink", "animation": "popIn", "atSec": 0, "sampleText": "これ、神コスメです" },
+      "effects": [{ "type": "sparkle", "atSec": 0.2, "durSec": 2.0, "intensity": 0.6 }],
+      "se": "キラーン+ぷよん",
+      "notes": "テロップ出現→0.2秒後にキラキラ拡散。"
+    },
+    {
+      "id": "cute-toutoi",
+      "label": "尊い(かわいい連打)",
+      "genre": "cute",
+      "when": "ペット・推しの「尊い」瞬間",
+      "telop": { "template": "cutePop", "animation": "pulse", "atSec": 0, "sampleText": "かわいいの天才!!!" },
+      "effects": [
+        { "type": "dreamGlow", "atSec": 0, "durSec": 3.0, "intensity": 0.5 },
+        { "type": "sparkle", "atSec": 0, "durSec": 3.0, "intensity": 0.5 }
+      ],
+      "se": "ポポポポン(連続出現音)",
+      "notes": "グロー+キラキラで多幸感。charBounce アニメも好相性。"
+    },
+    {
+      "id": "daiseikou",
+      "label": "ドッキリ大成功",
+      "genre": "variety",
+      "when": "ドッキリ・検証のネタばらしの瞬間",
+      "telop": { "template": "popShadow", "animation": "dropIn", "atSec": 0, "sampleText": "ドッキリ 大成功!!" },
+      "effects": [
+        { "type": "flashWhite", "atSec": 0, "durSec": 0.3, "intensity": 0.5 },
+        { "type": "sparkle", "atSec": 0.1, "durSec": 2.5, "intensity": 0.6 }
+      ],
+      "se": "テッテレー!(ファンファーレ)+クラッカー",
+      "notes": "リアクション最高潮まで引っ張ってから発火。失敗時は青系(cruelNavy)で対比。元祖どっきりカメラ由来のプラカード様式。"
+    },
+    {
+      "id": "setsu-board",
+      "label": "説ボード(検証テーマ宣言)",
+      "genre": "variety",
+      "when": "検証企画のお題提示(水ダウ式)",
+      "telop": { "template": "coolMincho", "animation": "fadeOnly", "atSec": 0.4, "sampleText": "説明が長い人、大体伝わってない説" },
+      "effects": [
+        { "type": "flashBlack", "atSec": 0, "durSec": 0.45, "intensity": 0.8 },
+        { "type": "vignette", "atSec": 0.3, "durSec": 4.0, "intensity": 0.7 }
+      ],
+      "se": "和太鼓ドン(重厚な和風アタック)",
+      "notes": "黒落ち→毛筆/明朝で「〇〇説」を1枚画提示。スタジオトーク→説ボード→検証VTRの三段構造で使う。"
+    },
+    {
+      "id": "maru-batsu",
+      "label": "○×判定スタンプ",
+      "genre": "variety",
+      "when": "クイズ・検証の判定の瞬間",
+      "telop": { "template": "red", "animation": "zoomPunch", "atSec": 0.2, "sampleText": "見事 正解!!" },
+      "effects": [{ "type": "flashWhite", "atSec": 0.2, "durSec": 0.25, "intensity": 0.5 }],
+      "se": "ガシャン(スタンプ)+ピンポンピンポン/ブブー",
+      "notes": "判定者のリアクションを一瞬(0.2秒)見せてからスタンプ。○=赤系・×=青系(cruelNavy)で色分け。"
+    },
+    {
+      "id": "zekkei-don",
+      "label": "絶景タメ→ドーン",
+      "genre": "variety",
+      "when": "絶景・完成品・ビフォーアフターの公開",
+      "telop": { "template": "luxuryGold", "animation": "zoomPunch", "atSec": 0.3, "sampleText": "絶 景" },
+      "effects": [
+        { "type": "flashWhite", "atSec": 0, "durSec": 0.3, "intensity": 0.6 },
+        { "type": "zoomOut", "atSec": 0.3, "durSec": 4.0, "intensity": 0.5 }
+      ],
+      "se": "直前にBGM完全停止(無音のタメ)→壮大系BGMフルボリューム",
+      "notes": "開放感はズームアウトで表現。直前の無音が鉄則(イッテQ登山部型)。"
+    },
+    {
+      "id": "aori-vtr",
+      "label": "煽りVTR(戦前ドキュメント)",
+      "genre": "variety",
+      "when": "挑戦・対決の直前の人物紹介",
+      "telop": { "template": "coolMincho", "animation": "tracking", "atSec": 0.5, "sampleText": "背水の陣で、挑む。" },
+      "effects": [
+        { "type": "monochrome", "atSec": 0, "durSec": 4.5, "intensity": 0.5 },
+        { "type": "vignette", "atSec": 0, "durSec": 4.5, "intensity": 0.5 }
+      ],
+      "se": "重厚ナレーション+ロック系BGM",
+      "notes": "モノクロポートレート+決め台詞は明朝体・中央。M-1煽りVTR様式(スポーツ中継の選手紹介文法)。"
+    },
+    {
+      "id": "out-sengen",
+      "label": "アウト宣告",
+      "genre": "variety",
+      "when": "ルール違反・罰の執行宣告(ガキ使式)",
+      "telop": { "template": "breakingRed", "animation": "zoomPunch", "atSec": 0.5, "sampleText": "土門 アウトーー!!" },
+      "effects": [
+        { "type": "flashWhite", "atSec": 0.5, "durSec": 0.25, "intensity": 0.5 },
+        { "type": "shake", "atSec": 0.5, "durSec": 0.6, "intensity": 0.4 }
+      ],
+      "se": "デデーン(SE)→0.5秒の間→名前コール",
+      "notes": "「音が鳴る=有罪確定」の条件反射を作る。SEとコールの間の0.5秒が笑いの核。"
+    },
+    {
+      "id": "jonetsu-parody",
+      "label": "密着ドキュメンタリー風",
+      "genre": "variety",
+      "when": "くだらない特技・日常を大真面目に密着するパロディ",
+      "telop": { "template": "handwriting", "animation": "fadeOnly", "atSec": 0.5, "sampleText": "土門大樹、35歳。" },
+      "effects": [
+        { "type": "vignette", "atSec": 0, "durSec": 5.0, "intensity": 0.45 },
+        { "type": "zoomIn", "atSec": 0, "durSec": 5.0, "intensity": 0.35 }
+      ],
+      "se": "ヴァイオリン系BGM(情熱大陸風)+「〇〇、△歳。」の定型ナレ",
+      "notes": "手書き風タイトル+手持ち風追い撮り。フォーマット借用ギャグの代表格。"
+    },
+    {
+      "id": "happyou-tame",
+      "label": "発表前の溜め",
+      "genre": "variety",
+      "when": "結果発表・合否発表の直前",
+      "telop": { "template": "bizBlackBand", "animation": "fadeOnly", "atSec": 0, "sampleText": "最終決戦に進むのは…" },
+      "effects": [{ "type": "vignette", "atSec": 0, "durSec": 3.5, "intensity": 0.6 }],
+      "se": "心臓音ループ→全無音2〜4秒→発表と同時に爆発音",
+      "notes": "M-1式。候補者の顔を交互にカット(cutData側)しながら無音で引っ張る。欧州Eurovision式も同型(最大の結果だけ人力で溜める)。"
+    },
+    {
+      "id": "jokyo-data",
+      "label": "状況データ常駐(過酷ロケ)",
+      "genre": "variety",
+      "when": "時刻・気温・歩数など「大変さ」の数値提示",
+      "telop": { "template": "cinemaSubtitle", "animation": "none", "atSec": 0, "sampleText": "AM 5:12 / 気温 -3℃ / 歩数 23,412" },
+      "effects": [],
+      "se": "なし(データは黙って置く)",
+      "notes": "デジタル時計風に画面隅へ常駐(実運用は telop を長尺で置く)。数値の客観提示が笑いの根拠になる(イッテQ型)。"
+    },
+    {
+      "id": "sizzle-gourmet",
+      "label": "飯テロ(シズル)",
+      "genre": "variety",
+      "when": "料理の寄りカット・実食の直前直後",
+      "telop": { "template": "coolMincho", "animation": "fadeOnly", "atSec": 0.4, "sampleText": "とろける旨さ、ここに極まる——" },
+      "effects": [
+        { "type": "zoomIn", "atSec": 0, "durSec": 3.5, "intensity": 0.6 },
+        { "type": "dreamGlow", "atSec": 0, "durSec": 3.5, "intensity": 0.5 }
+      ],
+      "se": "ジュワァァ(シズル音)+体言止めナレーション",
+      "notes": "超寄り+スロー+艶ブースト(dreamGlow)。実食コメント中に別撮り寄りカットをインサートするのが定石。"
+    },
+    {
+      "id": "vine-boom",
+      "label": "Vine Boom(ミームズーム)",
+      "genre": "shorts",
+      "when": "オチ・失言・気まずい一拍(海外ミーム文法)",
+      "telop": { "template": "popShadow", "animation": "zoomPunch", "atSec": 0, "sampleText": "は?" },
+      "effects": [
+        { "type": "punchIn", "atSec": 0, "durSec": 0.9, "intensity": 0.5 },
+        { "type": "shake", "atSec": 0, "durSec": 0.5, "intensity": 0.4 }
+      ],
+      "se": "Vine Boom(リバーブ付き低音ドンッ)",
+      "notes": "「音が鳴ったら画面が必ず動く」ルール。失言→1拍の沈黙→スローズーム+ブームの Awkward Pause 型も定番。"
+    },
+    {
+      "id": "golden-buzzer",
+      "label": "ゴールデンバザー(満場一致)",
+      "genre": "variety",
+      "when": "例外的な即決・全承認・最大級の賞賛",
+      "telop": { "template": "luxuryGold", "animation": "popIn", "atSec": 0.2, "sampleText": "文句なしの満場一致!!" },
+      "effects": [
+        { "type": "flashWhite", "atSec": 0, "durSec": 0.3, "intensity": 0.6 },
+        { "type": "sparkle", "atSec": 0.2, "durSec": 3.0, "intensity": 0.7 },
+        { "type": "dreamGlow", "atSec": 0.2, "durSec": 3.0, "intensity": 0.5 }
+      ],
+      "se": "バズラー打撃音→祝祭系BGMスウェル+紙吹雪",
+      "notes": "Got Talent 式。押下0.5秒以内に金演出が反応する即時性が命。1コンテンツ1回までの希少性が価値を作る。"
+    }
+  ]
+}

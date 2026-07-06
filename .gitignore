@@ -20,3 +20,13 @@ clipgen/out/
 
 # Working materials for example/test edits (not plugin source)
 sozai/
+
+# Rendered sample catalog (regenerate with scripts/render_catalog.py)
+/catalog/
+
+# Example project media / analysis work products (large and local-only)
+error-history-shorts/public/bgm/
+error-history-shorts/public/se/
+error-history-shorts/public/source/
+error-history-shorts/public/source_keyed/
+error-history-shorts/work/

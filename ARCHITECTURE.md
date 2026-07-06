@@ -71,12 +71,18 @@ so every step is re-doable.
         InsertClipLayer.tsx
         TelopLayer.tsx
         SegmentTitleLayer.tsx
+        EffectLayer.tsx           # VideoEffects: effectData applied to the footage stack
         AudioTrackLayer.tsx       # the chosen audioTrack (main/sub/external)
         BgmLayer.tsx
         SeLayer.tsx
       telop/
-        templates.tsx             # 7 telop styles (registry)
-        animations.ts             # 9 animations (interpolation helpers)
+        templates.tsx             # 28 telop styles (rendering implementation)
+        registry.json             # telop discovery metadata (use cases, labels, SE hints)
+        registry.ts               # typed access to registry.json
+        animations.ts             # 19 animations (interpolation helpers)
+        fonts.ts                  # genre font stacks (gothic/maru/mincho/handwriting)
+      effects/
+        effects.tsx               # 15 video effects (registry)
     data/
       cutData.ts
       compositionData.ts          # which source in which box, over time (editMode)
@@ -86,6 +92,7 @@ so every step is re-doable.
       insertClipData.ts
       seData.ts
       bgmData.ts
+      effectData.ts               # video effects on the footage stack (VideoEffects)
       thumbnailData.ts            # ThumbnailCard content (title/subtitle/bg/accent)
 ```
 
@@ -134,28 +141,34 @@ generic placeholders.
 
 fps default 30. Telop font sizes and image aspect ratio derive from format.
 
-## Presets (`presets/*.json`, bundled with the plugin)
+## Common And Style Templates (`presets/`, bundled with the plugin)
 
-A **preset** is a use-case-optimized bundle of defaults — there is still **one**
-Remotion template; a preset layers on top of it as *data*. Each preset sets the
-`format`/`fps` plus a `theme` (caption defaults, `telopFontScale`,
-`telopPosition`, `safeArea`) and `pacing` hints. `/cuerex-init` lists the
-presets, lets the user pick one, and merges its values into the new project's
-`project-config.json` (recording the `preset` id).
+Cuerex has one Remotion runtime, but project defaults are now split into two
+data layers:
 
-| id | use case | format | gist |
-|----|----------|--------|------|
-| `biz-youtube` | business/edu YouTube | 16:9 | lower-third captions, calm palette, more text |
-| `insta-reels` | Reels/Shorts | 9:16 | centered captions inside UI safe areas, big text, fast reveal |
-| `square-feed` | square feed post | 1:1 | centered captions, neutral middle-ground |
+- **Common templates** (`presets/common/*.json`) are platform/layout rules:
+  format, fps, safe areas, caption font scale, caption width, and caption
+  placement. Examples: `youtube-shorts`, `tiktok-vertical`,
+  `instagram-reels`, `youtube-landscape`.
+- **Style templates** (`presets/styles/*.json`) are content-specific visual
+  rules: caption template/color, animation, segment-title style, and pacing.
+  Examples: `variety-skit`, `explainer`, `business-talk`.
 
-`src/cuerex/config.ts` folds `theme` over a `DEFAULT_THEME`, so a project with no
-preset/theme renders exactly as before. `TelopLayer` reads `telopPosition` +
-`safeArea` for placement; `SegmentTitleLayer` reads `safeArea.top`;
-`baseFontSize` includes `telopFontScale`. `theme.telopDefault*` and
-`pacing.maxTelopChars` steer the `/cuerex-subtitles` skill. Presets are
-official/plugin-bundled; add one by dropping a new `presets/<id>.json`
-(`/cuerex-init` discovers it). See `presets/README.md` for the schema.
+New projects record `commonTemplate` and `styleTemplate` in `project-config.json`.
+The merged `theme` is still stored in the project so the Remotion template stays
+self-contained. Legacy combined presets in `presets/*.json` remain supported via
+the `preset` field.
+
+Merge order is: runtime defaults → common template → style template → explicit
+project/user overrides. Common templates own platform safety (`safeArea`,
+`telopY`, `telopMaxWidthPct`); style templates own visual style.
+
+`src/cuerex/config.ts` folds `theme` over `DEFAULT_THEME`, so a project with no
+template/theme renders as before. `TelopLayer` reads `telopY` first; if absent,
+it falls back to `telopPosition` + `safeArea`. `SegmentTitleLayer` reads
+`safeArea.top`; `baseFontSize` includes `telopFontScale`.
+`theme.telopDefault*` and `pacing.maxTelopChars` steer `/cuerex-subtitles`.
+See `presets/README.md` for the schema.
 
 ## Data file contracts (TypeScript)
 
@@ -183,7 +196,12 @@ and exports only the value. The snippets here are illustrative.
   },
   "sync":  { "subOffsetSec": 0, "audioOffsetSec": 0 }, // align to main clock
   "audioTrack": "sub",           // "audio" | "main" | "sub" (which audio plays)
-  "modeParams": { "pip": { "position": "bottomRight", "widthPct": 0.28 } },
+  "composer": {
+    "template": "fixed-pip",      // fixed-pip | dualcam-basic | screencast | vlog | interview
+    "params": { "pip": { "position": "bottomRight", "widthPct": 0.28 } }
+  },
+  // Legacy alias still accepted:
+  // "modeParams": { "pip": { "position": "bottomRight", "widthPct": 0.28 } },
 
   // Base-timeline clip registry (id -> file). Lets the base track be an ordered
   // sequence of clips (concatenation). Omitted => one clip "main" from
@@ -195,18 +213,22 @@ and exports only the value. The snippets here are illustrative.
     { "id": "002", "src": "public/source/002.mp4" }
   ],
 
-  // Optional, injected by the chosen preset (see ## Presets). Omitted =>
+  // Optional, injected by chosen common/style templates. Omitted =>
   // src/cuerex/config.ts DEFAULT_THEME applies, so older projects still render.
-  "preset": "insta-reels",
+  "commonTemplate": "youtube-shorts",
+  "styleTemplate": "variety-skit",
+  "preset": "era-skit-shorts",              // legacy combined-preset id, optional
   "theme": {
-    "telopDefaultTemplate": "whiteBlueV2",   // TelopTemplate
-    "telopDefaultAnimation": "charByChar",   // TelopAnimation
-    "telopFontScale": 1.15,                  // multiplier on baseFontSize
+    "telopDefaultTemplate": "varietyWhite",  // TelopTemplate
+    "telopDefaultAnimation": "fadeOnly",     // TelopAnimation
+    "telopFontScale": 0.92,                  // multiplier on baseFontSize
     "telopPosition": "center",               // "center" | "lowerThird"
-    "safeArea": { "top": 0.14, "bottom": 0.20 }, // fraction of height kept clear
-    "segmentHeader": { "style": "chip" }     // scene-header style: "bar"|"chip"|"pill"
+    "telopY": 0.58,                          // absolute caption center Y
+    "telopMaxWidthPct": 0.9,                 // max caption width
+    "safeArea": { "top": 0.12, "bottom": 0.18 }, // fraction of height kept clear
+    "segmentHeader": { "style": "eraYellow" } // "bar"|"chip"|"pill"|"terminal"|"eraYellow"
   },
-  "pacing": { "maxTelopChars": 16 }          // subtitles-skill hint
+  "pacing": { "maxTelopChars": 14 }          // subtitles-skill hint
 }
 ```
 
@@ -431,6 +453,9 @@ export const bgmData: Bgm[];
    time-warped by `cutData`; **video muted** — audio is separate)
 2. InsertImageLayer
 3. InsertClipLayer (HyperFrames motion clips; optional)
+   (1–3 are wrapped by **VideoEffects** — `EffectLayer.tsx` — which applies
+   `effectData` zoom/shake/grade/overlay effects to the footage stack only,
+   never to captions)
 4. TelopLayer
 5. SegmentTitleLayer
 6. AudioTrackLayer (the chosen `audioTrack`: external `audio` / `sub` / `main`,
@@ -440,25 +465,27 @@ export const bgmData: Bgm[];
 
 ## Edit modes (`editmodes/*.json`, bundled with the plugin)
 
-A third axis alongside `format` (dimensions) and `preset` (styling): the
-**edit mode** decides the *source structure* and *how the sources composite*.
+Separate from common/style templates, the **edit mode** decides the *source
+structure* and *how the sources composite*.
 The single `sourceVideo` generalizes to three slots — `main` (動画1), `sub`
 (動画2), `audio` (音声 / narration) — aligned to the **main** clock via `sync`
 offsets (`fileTime = master − offset`). Which audio plays is `audioTrack`
 (`audio`/`sub`/`main`); the videos are muted and `AudioTrackLayer` plays the one
-track. All modes emit the same `compositionData`, so the renderer and the editor
-refinement layer are shared; a new mode is just a new first-draft generator.
+track. `compose` enables Composer, the abstract multi-source layout engine.
+Composer templates emit the same `compositionData`, so the renderer and the
+editor refinement layer are shared; a new template is just a new first-draft
+generator.
 
 | mode | sources | gist |
 |------|---------|------|
 | `solo` | main | one video, full frame, main audio (legacy default) |
-| `compose` | main (+sub +audio) | main full + sub persistent pip + one audio track |
+| `compose` | main (+sub +audio) | Composer core; default template is `fixed-pip` |
 
 `/cuerex-init` lists `editmodes/*.json` and writes `editMode`/`sources`/`sync`/
-`audioTrack`/`modeParams`. `/cuerex-compose` generates `compositionData` for
-compose (one full-duration segment: main full + sub pip). No `compositionData`
-=> `CompositionLayer` renders `main` full (legacy behavior), so older projects
-render unchanged. Future modes (`screencast`, `vlog`, `dualcam`) reuse this. See
+`audioTrack`/`composer`. `/cuerex-compose` generates `compositionData` from
+`composer.template`. No `compositionData` => `CompositionLayer` renders `main`
+full (legacy behavior), so older projects render unchanged. Templates such as
+`fixed-pip`, `dualcam-basic`, `screencast`, `vlog`, and `interview` reuse this. See
 `docs/COMPOSE_DESIGN.md` and `editmodes/README.md`.
 
 ## Clip sequence (multi-clip base timeline)

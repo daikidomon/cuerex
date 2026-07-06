@@ -301,6 +301,39 @@ range `0..1`. Unsupported op types fail in Phase 3 instead of being ignored.
 `apply` writes `src/data/telopData.json` atomically and does nothing when
 validation fails, the patch is a no-op, or the op type is dry-run only.
 
+### `merge_templates.py` — common/style template merger (stdlib only)
+
+Merge a platform common template and a content style template into the config
+fields that belong in `project-config.json`:
+
+```bash
+python scripts/merge_templates.py --common youtube-shorts --style variety-skit
+python scripts/merge_templates.py --common youtube-shorts --style variety-skit \
+  --config path/to/project-config.json --write
+```
+
+The script deep-merges `theme` and `pacing`, records `commonTemplate` and
+`styleTemplate`, and preserves unrelated project fields when `--config --write`
+is used.
+
+### `render_catalog.py` — telop/effect sample catalog (stdlib only)
+
+Renders one short MP4 per telop template (28), telop animation (19), video
+effect (15), and edit-pattern recipe (39, from `presets/patterns.json`) via the
+CatalogTelop / CatalogEffect / CatalogPattern compositions, converts
+representative clips to GIF (ffmpeg), and writes a browsable gallery
+`catalog/index.html`. Output is gitignored — regenerate any time; upload only
+`catalog/` to R2/Pages for a public gallery. Catalog doc:
+`docs/TELOP_EFFECT_CATALOG.md`.
+
+```bash
+python3 scripts/render_catalog.py                 # everything (99 clips)
+python3 scripts/render_catalog.py --index-only    # rewrite HTML without rendering
+python3 scripts/render_catalog.py --only pattern  # just the pattern recipes
+python3 scripts/render_catalog.py --only effect   # one category
+python3 scripts/render_catalog.py --skip-gif      # MP4 only
+```
+
 ### `check_boundary.py` — engine/template separation guard (stdlib only)
 
 Enforce the boundary in ARCHITECTURE.md ("Separation: generic engine vs project

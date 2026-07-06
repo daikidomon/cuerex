@@ -240,6 +240,38 @@ Files that would change:
 
 バリデーションには、ターゲット id の存在確認、許可された telop テンプレート/アニメーション値、非負の時刻、`end > start` の確認が含まれます。`add_se` はさらに `src/data/seData.ts` の存在、`public/` 配下の相対アセットパス、許可された音声拡張子、`public/se/pop.mp3` などのアセット存在確認、ボリューム範囲 `0..1` を検証します。サポートされていない操作タイプはフェーズ 3 では無視されずに失敗します。`apply` は `src/data/telopData.json` をアトミックに書き込み、バリデーション失敗時、パッチが no-op 時、または操作タイプがドライランのみの場合は何もしません。
 
+### `merge_templates.py` — 共通/個別テンプレートのマージ（stdlib のみ）
+
+プラットフォーム共通テンプレートとコンテンツ個別テンプレートをマージし、
+`project-config.json` に入れるべきフィールドを生成します:
+
+```bash
+python scripts/merge_templates.py --common youtube-shorts --style variety-skit
+python scripts/merge_templates.py --common youtube-shorts --style variety-skit \
+  --config path/to/project-config.json --write
+```
+
+`theme` と `pacing` を deep merge し、`commonTemplate` と `styleTemplate` を記録します。
+`--config --write` を使う場合、sources/clips などのプロジェクト固有フィールドは保持します。
+
+### `render_catalog.py` — テロップ/エフェクトのサンプルカタログ（stdlib のみ）
+
+CatalogTelop / CatalogEffect / CatalogPattern コンポジション経由で、テロップ
+テンプレート(28)・アニメーション(19)・動画エフェクト(15)・編集パターン
+(39、`presets/patterns.json`)を各1本の短尺MP4にレンダリングし、
+代表クリップを GIF 化(ffmpeg)、一覧ページ `catalog/index.html` を生成します。
+出力は gitignore 済み(いつでも再生成可)。公開する場合は `catalog/` だけを
+R2/Pages へアップロードします。
+カタログ: `docs/TELOP_EFFECT_CATALOG.ja.md`。
+
+```bash
+python3 scripts/render_catalog.py                 # 全部 (99本)
+python3 scripts/render_catalog.py --index-only    # 動画再生成なしでHTMLだけ更新
+python3 scripts/render_catalog.py --only pattern  # 編集パターンのみ
+python3 scripts/render_catalog.py --only effect   # カテゴリ指定
+python3 scripts/render_catalog.py --skip-gif      # MP4のみ
+```
+
 ### `check_boundary.py` — エンジン/テンプレート分離ガード（stdlib のみ）
 
 ARCHITECTURE.md の境界（「分離: 汎用エンジン vs プロジェクトサーフェス」）を強制します。コミット前にプラグインリポジトリのルートから実行してください:

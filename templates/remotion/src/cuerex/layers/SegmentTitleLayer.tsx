@@ -28,14 +28,17 @@ interface HeaderSpec {
   anim: TelopAnimation;
 }
 
+type SegmentTitlePosition = NonNullable<SegmentTitle["position"]>;
+
 /**
- * Scene-header style is themed (resolved.theme.segmentHeader.style), set per
- * preset/format and overridable per project. All styles sit below the top safe
- * area. The header spans its [start,end] (set to a whole scene for a persistent
+ * Scene-header style is themed (resolved.theme.segmentHeader.style), usually
+ * from the active style template and overridable per project. All styles sit
+ * below the top safe area. The header spans its [start,end] (set to a whole scene for a persistent
  * "current scene" label).
  */
-function headerSpec(): HeaderSpec {
+function headerSpec(position: SegmentTitlePosition): HeaderSpec {
   const topPct = `${resolved.theme.safeArea.top * 100}%`;
+  const bottomPct = `${Math.max(resolved.theme.safeArea.bottom, 0.14) * 100}%`;
   const base: CSSProperties = {
     background: BLUE,
     color: "#ffffff",
@@ -45,6 +48,52 @@ function headerSpec(): HeaderSpec {
   };
 
   switch (resolved.theme.segmentHeader.style) {
+    case "eraYellow":
+      if (position === "bottom") {
+        return {
+          container: {
+            justifyContent: "flex-end",
+            alignItems: "center",
+            paddingBottom: bottomPct,
+          },
+          box: {
+            background: "#fff200",
+            color: "#111111",
+            fontFamily: JP_FONT,
+            fontWeight: 900,
+            fontSize: Math.round(baseFontSize * 0.56),
+            minWidth: "56%",
+            maxWidth: "86%",
+            textAlign: "center",
+            padding: "0.12em 0.8em",
+            border: "3px solid #111111",
+            borderRadius: 0,
+            lineHeight: 1.05,
+            letterSpacing: 0,
+            boxShadow: "0 5px 0 rgba(0,0,0,0.42)",
+          },
+          anim: "fadeOnly",
+        };
+      }
+      return {
+        container: { justifyContent: "flex-start", alignItems: "stretch" },
+        box: {
+          background: "#fff200",
+          color: "#111111",
+          fontFamily: JP_FONT,
+          fontWeight: 900,
+          fontSize: Math.round(baseFontSize * 0.36),
+          width: "100%",
+          textAlign: "center",
+          padding: "0.45em 0.5em 0.38em",
+          lineHeight: 1.16,
+          letterSpacing: 0,
+          whiteSpace: "pre-line",
+          borderBottom: "3px solid #111111",
+          boxShadow: "0 4px 0 rgba(0,0,0,0.35)",
+        },
+        anim: "fadeOnly",
+      };
     case "terminal":
       // Full-width black title bar at the very top, monospace ("terminal").
       return {
@@ -122,10 +171,10 @@ const SingleTitle: React.FC<{ title: SegmentTitle; spec: HeaderSpec }> = ({
 };
 
 export const SegmentTitleLayer: React.FC = () => {
-  const spec = headerSpec();
   return (
     <AbsoluteFill>
       {segmentTitleData.map((title) => {
+        const spec = headerSpec(title.position ?? "top");
         const from = secToFrames(title.start);
         const dur = Math.max(1, secToFrames(title.end - title.start));
         return (

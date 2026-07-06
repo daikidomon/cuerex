@@ -3,7 +3,7 @@
 # Cuerex🦖
 
 Cuerex is a Claude Code plugin that turns a raw talking-head video into a
-finished, styled MP4 through **8 chained skills** (plus 1 optional clip-gen step),
+finished, styled MP4 through **9 chained skills** (plus 1 optional clip-gen step),
 each invoked as a slash command. It is built on
 [Remotion](https://www.remotion.dev/): every skill produces (or grows) a small
 set of **TypeScript data files**, and a Remotion composition consumes them at
@@ -37,8 +37,8 @@ Generated Remotion projects keep Cuerex-maintained rendering logic under
 `src/cuerex/`: config resolution, timeline mapping, shared layers, and telop
 rendering. Project-specific state stays in `project-config.json` and
 `src/data/*.ts`, which are the files skills rewrite. New use cases should
-prefer `presets/*.json`, `editmodes/*.json`, and generated data over duplicating
-the Remotion template.
+prefer `presets/common/*.json`, `presets/styles/*.json`, `editmodes/*.json`,
+and generated data over duplicating the Remotion template.
 
 ## Install
 
@@ -99,6 +99,7 @@ your raw video and:
 /cuerex-image-gen       # → src/data/insertImageData.ts (+ public/images/)
 /cuerex-clip-gen        # optional → src/data/insertClipData.ts (+ public/clips/)
 /cuerex-se              # → src/data/seData.ts
+/cuerex-effects         # optional → src/data/effectData.ts (zoom/shake/集中線...)
 /cuerex-render          # npm run dev (Studio) / render → versioned out/vN/final_vN.mp4
 ```
 
@@ -107,7 +108,20 @@ step anytime — it just rewrites its data file. Per-step details (exact command
 inputs, outputs) live in each `skills/cuerex-*/SKILL.md`; script-level usage is
 in `scripts/README.md`; the data contract is in `ARCHITECTURE.md`.
 
-## The pipeline (8 skills + optional clip-gen)
+## Common And Style Templates
+
+`/cuerex-init` chooses two data templates:
+
+| type | examples | responsibility |
+|------|----------|----------------|
+| common template | `youtube-shorts`, `tiktok-vertical`, `instagram-reels`, `youtube-landscape` | platform format, safe areas, caption font scale, caption position, caption width |
+| style template | `variety-skit`, `explainer`, `business-talk` | caption color/template, animation, segment title style, pacing |
+
+Legacy `presets/*.json` files remain as combined presets for compatibility. New
+templates live under `presets/common/` or `presets/styles/`; see
+`presets/README.md`.
+
+## The pipeline (9 skills + optional clip-gen)
 
 ```
   /cuerex-init           hearing → copy templates/remotion → project-config.json
@@ -134,6 +148,9 @@ in `scripts/README.md`; the data contract is in `ARCHITECTURE.md`.
   /cuerex-se             Claude maps beats → src/data/seData.ts (public/se/*)
         │
         ▼
+  /cuerex-effects        Claude maps beats → src/data/effectData.ts (optional)
+        │  (optional)       punch-in / shake / flash / focus lines / grades
+        ▼
   /cuerex-render         npm run dev (Studio) / render → out/vN/final_vN.mp4
                             7-layer composite, format switching, versioned export
 ```
@@ -144,26 +161,30 @@ in `scripts/README.md`; the data contract is in `ARCHITECTURE.md`.
    time-warped by `cutData` (video muted). See **Edit modes** below.
 2. **InsertImageLayer** — `insertImageData.ts`.
 3. **InsertClipLayer** — `insertClipData.ts` (HyperFrames motion clips; optional).
-4. **TelopLayer** — `telopData.ts` (7 templates, 9 animations).
+   (1–3 are wrapped by **VideoEffects** — `effectData.ts`, 15 effects: zoom,
+   shake, flashes, focus lines, grades, sparkle — footage only, not captions.)
+4. **TelopLayer** — `telopData.ts` (28 templates, 19 animations —
+   docs/TELOP_EFFECT_CATALOG.md; edit-pattern recipes in
+   presets/patterns.json + docs/EDIT_PATTERNS.md).
 5. **SegmentTitleLayer** — `segmentTitleData.ts` (per-scene top header; style
-   `pill`/`chip`/`bar` is themed per preset/format, e.g. chip on 9:16, pill on 16:9).
+   `pill`/`chip`/`bar`/`eraYellow` is themed by the style template).
 6. **AudioTrackLayer** — the chosen `audioTrack` (external/sub/main), time-warped.
 7. **BgmLayer** — `bgmData.ts` (audio).
 8. **SeLayer** — `seData.ts` (audio, top).
 
 ## Edit modes
 
-An **edit mode** decides the source structure and how sources composite — a third
-axis alongside `format` and `preset`. Pass it at `/cuerex-init`:
+An **edit mode** decides the high-level source structure — separate from the
+common/style templates. Pass it at `/cuerex-init`:
 
 - **`solo`** — one video, full frame (default; backward-compatible).
-- **`compose`** — a **main** video full-frame + a **sub** video as a persistent
-  picture-in-picture + a single **audio** track. E.g. a screen recording (`main`)
-  with a performer/narration video (`sub`, `audioTrack:"sub"`) in the corner.
+- **`compose`** — Composer core for synchronized multi-source layout. Concrete
+  layouts are selected by `composer.template` (`fixed-pip`, `dualcam-basic`,
+  `screencast`, `vlog`, `interview`, ...).
 
-All modes emit one `compositionData` contract, so the renderer is shared and new
-modes (`screencast`, `vlog`, …) just add a first-draft generator. See
-`editmodes/README.md` and `docs/COMPOSE_DESIGN.md`.
+All Composer templates emit the same `compositionData` contract, so the renderer
+is shared. `vlog` and `dualcam-basic` are templates/recipes, not separate core
+edit modes. See `editmodes/README.md` and `docs/COMPOSE_DESIGN.md`.
 
 **Clip sequence (concatenation).** Orthogonal to edit mode, the base track can be
 an ordered sequence of clips — multiple videos concatenated/reordered/trimmed as

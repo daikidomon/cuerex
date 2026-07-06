@@ -2,7 +2,7 @@
 
 # Cuerex🦖
 
-Cuerex は、1本の素材動画（話している人の映像）を、**連結した8つのスキル**
+Cuerex は、1本の素材動画（話している人の映像）を、**連結した9つのスキル**
 （＋任意のクリップ生成1ステップ）で仕上げMP4にする Claude Code プラグインです。
 各スキルはスラッシュコマンドとして実行します。土台は
 [Remotion](https://www.remotion.dev/)。各スキルは小さな **TypeScript データファイル**
@@ -33,8 +33,8 @@ Cuerex は、1本の素材動画（話している人の映像）を、**連結�
 `src/cuerex/` に集約します。対象は設定解決、タイムライン変換、共通レイヤー、
 テロップ描画です。プロジェクト固有の状態は `project-config.json` と
 `src/data/*.ts` に置き、スキルは主にこの範囲を書き換えます。新しい用途は
-Remotion テンプレートの複製ではなく、`presets/*.json`、`editmodes/*.json`、
-生成データで表現します。
+Remotion テンプレートの複製ではなく、`presets/common/*.json`、
+`presets/styles/*.json`、`editmodes/*.json`、生成データで表現します。
 
 ## インストール
 
@@ -85,7 +85,7 @@ Remotion テンプレートの複製ではなく、`presets/*.json`、`editmodes
 すべて Claude Code 上でスキルを順に実行して進めます。素材動画を Claude に渡して:
 
 ```text
-/cuerex-init            # ヒアリング: プリセット, 名前, 素材パス, 言語, 話者分離
+/cuerex-init            # ヒアリング: 共通テンプレート, 個別テンプレート, 名前, 素材パス, 言語, 話者分離
 /cuerex-transcribe      # → transcript.json
 /cuerex-transcript-fix  # → transcript_fixed.json（+ typo_dict.json を成長）
 /cuerex-watch           # 任意 → work/watch/（Claude が素材を視聴: キーフレームグリッド + カット所見）
@@ -94,6 +94,7 @@ Remotion テンプレートの複製ではなく、`presets/*.json`、`editmodes
 /cuerex-image-gen       # → src/data/insertImageData.ts（+ public/images/）
 /cuerex-clip-gen        # 任意 → src/data/insertClipData.ts（+ public/clips/）
 /cuerex-se              # → src/data/seData.ts
+/cuerex-effects         # 任意 → src/data/effectData.ts（ズーム/揺れ/集中線...）
 /cuerex-render          # npm run dev（Studio）/ レンダリング → out/vN/final_vN.mp4
 ```
 
@@ -117,23 +118,22 @@ Cuerex へ指示 -> データファイル生成 -> editor で確認/手動修正
 繰り返しエンコードして確認する手間を減らすための視覚タイムライン/音声プレビューを
 提供します。詳細な契約は `ARCHITECTURE.md` にあります。
 
-## プリセット（用途別の最適化）
+## 共通テンプレート / 個別テンプレート
 
-`/cuerex-init` で **プリセット**を選ぶと、その用途に最適化された既定値が
-`project-config.json` にマージされます。Remotion テンプレートは1つのままで、用途特化は
-**データ**（フォーマット/fps + `theme`（テロップ既定・フォント倍率・配置・セーフエリア）
-+ `pacing` ヒント）で表現します。
+`/cuerex-init` では **共通テンプレート** と **個別テンプレート** を選びます。Remotion
+テンプレートは1つのままで、プラットフォーム別の安全配置と、企画別の見た目を
+**データ**として `project-config.json` にマージします。
 
-| id | 用途 | フォーマット | 概要 |
-|----|------|--------------|------|
-| `biz-youtube` | ビジネス/教育系 YouTube | 16:9 | 下三分の一テロップ・落ち着いた配色・情報量多め |
-| `insta-reels` | Reels/Shorts | 9:16 | UIセーフエリアを避けた中央テロップ・大きめ・速い表示 |
-| `square-feed` | フィード正方形 | 1:1 | 中央テロップ・中庸な設定 |
+| 種別 | 例 | 役割 |
+|------|----|------|
+| 共通テンプレート | `youtube-shorts`, `tiktok-vertical`, `instagram-reels`, `youtube-landscape` | フォーマット/fps、フォント倍率、テロップ位置、セーフエリア、最大幅 |
+| 個別テンプレート | `variety-skit`, `explainer`, `business-talk` | テロップ色/テンプレート、アニメーション、見出しスタイル、pacing |
 
-プリセットは公式同梱のみです。`presets/<id>.json` を追加すれば `/cuerex-init` が自動で
-認識します（スキーマは `presets/README.md`）。
+旧 `presets/*.json` は結合済みプリセットとして互換維持しています。新規追加は
+`presets/common/*.json` または `presets/styles/*.json` に置きます（スキーマは
+`presets/README.md`）。
 
-## パイプライン（8スキル + 任意のクリップ生成）
+## パイプライン（9スキル + 任意のクリップ生成）
 
 ```
   /cuerex-init           ヒアリング → templates/remotion をコピー → project-config.json
@@ -160,6 +160,9 @@ Cuerex へ指示 -> データファイル生成 -> editor で確認/手動修正
   /cuerex-se             Claude がビートを対応付け → src/data/seData.ts（public/se/*）
         │
         ▼
+  /cuerex-effects        Claude がビートを対応付け → src/data/effectData.ts（任意）
+        │  (任意)           パンチイン / 画面揺れ / フラッシュ / 集中線 / 色調
+        ▼
   /cuerex-render         npm run dev（Studio）/ レンダリング → out/vN/final_vN.mp4
                             7レイヤー合成・フォーマット切替・バージョン付き出力
 ```
@@ -172,20 +175,24 @@ Cuerex へ指示 -> データファイル生成 -> editor で確認/手動修正
 1. **CompositionLayer** — main/sub を `compositionData` に従って合成。`cutData` で時間ワープ（映像はmute）。下記「編集モード」参照。
 2. **InsertImageLayer** — `insertImageData.ts`。
 3. **InsertClipLayer** — `insertClipData.ts`（HyperFrames のモーションクリップ・任意）。
-4. **TelopLayer** — `telopData.ts`（7テンプレート・9アニメーション）。
-5. **SegmentTitleLayer** — `segmentTitleData.ts`（上部のシーンヘッダー。`pill`/`chip`/`bar` のスタイルは preset/フォーマット別に theme で切替＝縦はchip・横はpill 等）。
+   （1〜3 は **VideoEffects**（`effectData.ts`・15種: ズーム、揺れ、フラッシュ、
+   集中線、色調、キラキラ）でラップ — 映像のみ、テロップには掛からない。）
+4. **TelopLayer** — `telopData.ts`（28テンプレート・19アニメーション —
+   docs/TELOP_EFFECT_CATALOG.ja.md、編集パターンレシピは
+   presets/patterns.json + docs/EDIT_PATTERNS.ja.md）。
+5. **SegmentTitleLayer** — `segmentTitleData.ts`（上部のシーンヘッダー。`pill`/`chip`/`bar`/`eraYellow` などのスタイルは個別テンプレート由来）。
 6. **AudioTrackLayer** — 選択した `audioTrack`（外部/sub/main）を時間ワープして再生。
 7. **BgmLayer** — `bgmData.ts`（音声）。
 8. **SeLayer** — `seData.ts`（音声・最前面）。
 
 ## 編集モード（editMode）
 
-**編集モード**は「ソース構成と合成方法」を決める軸（format・preset と並ぶ第3の軸）。`/cuerex-init` で指定:
+**編集モード**は大きなソース構成を決める軸です。共通/個別テンプレートとは独立して `/cuerex-init` で指定します。
 
 - **`solo`** — 1動画・全画面（既定・後方互換）。
-- **`compose`** — **メイン**動画を全画面、**サブ**動画を常時ワイプ（PiP）、**音声**1本。例: 画面録画(`main`)＋演者/ナレーション動画(`sub`, `audioTrack:"sub"`)を隅に。
+- **`compose`** — 同期した複数ソースを配置する Composer Core。具体的なレイアウトは `composer.template`（`fixed-pip`、`dualcam-basic`、`screencast`、`vlog`、`interview` など）で選ぶ。
 
-全モードが同じ `compositionData` を出力するのでレンダラは共通。新モード（screencast / vlog …）は叩き台生成を足すだけ。`editmodes/README.md` と `docs/COMPOSE_DESIGN.md` 参照。
+Composer テンプレートはすべて同じ `compositionData` を出力するのでレンダラは共通。`vlog` や `dualcam-basic` は中核モードではなくテンプレート/レシピとして扱う。`editmodes/README.md` と `docs/COMPOSE_DESIGN.md` 参照。
 
 **クリップ連結**: editMode と直交して、ベース映像を**複数クリップの順次連結**にできる（連結/並べ替え/トリムを全部データで。各 `cutData` セグメントが `clipId` を持つ）。単一素材はクリップ1個の特殊例。クリップは静止**画像カード**（`type:"image"`）にもでき、冒頭の**サムネ/カバー**を先頭クリップとして置ける（`/cuerex-thumbnail`、`ThumbnailCard` コンポジションで生成）。`docs/CLIP_TIMELINE_DESIGN.md` 参照。
 

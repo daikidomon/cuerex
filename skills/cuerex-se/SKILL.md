@@ -44,4 +44,5 @@ range) and sit on the top audio layer.
 - `src/data/seData.ts`.
 
 ## Next step
-Run `/cuerex-render` to preview in Remotion Studio and render the final MP4.
+Optionally run `/cuerex-effects` to add video effects (reaction zooms, shake,
+focus lines), then `/cuerex-render` to preview and render the final MP4.

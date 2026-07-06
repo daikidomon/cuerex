@@ -16,20 +16,38 @@ truth; `telopData.ts` re-exports it) plus `src/data/segmentTitleData.ts`
 - `transcript_fixed.json` (source-time text + word timings).
 - `src/data/cutData.ts` (to map source → edited time).
 - `src/cuerex/timeline.ts` provides the `sourceToEdited(t)` conversion concept.
-- `project-config.json` — read `theme` and `pacing` (set by the project's
-  preset). They steer the defaults below; if absent, use your own judgment
-  sized to the format.
+- `project-config.json` — read `commonTemplate`, `styleTemplate`, `theme`, and
+  `pacing`. The common template controls platform-safe placement (`safeArea`,
+  `telopY`, `telopMaxWidthPct`, font scale); the style template controls caption
+  colors/templates, animations, segment-title style, and pacing. If absent, use
+  judgment sized to the format.
 
-## Telop templates (7, in 3 categories)
-From the `TelopTemplate` contract:
-- **main:** `whiteBlue`, `whiteBlueV2`
-- **emphasis:** `red`, `orangeGradient`
-- **negative:** `blackOnWhite`, `cruelNavy`, `purpleGradient`
+## Telop templates (28)
+From the `TelopTemplate` contract, organized by genre — full visual catalog
+with recommended pairings in `docs/TELOP_EFFECT_CATALOG.md`; discovery metadata
+lives in `src/cuerex/telop/registry.json` (sample videos:
+`python3 scripts/render_catalog.py` → `catalog/index.html`):
+- **business/explainer:** `bizNavyBand`, `bizWhiteBand`, `markerYellow`
+  (highlighter emphasis), `bizBlackBand`, `whiteBlue`, `whiteBlueV2`,
+  `blackOnWhite`
+- **news:** `newsLowerThird`, `breakingRed`
+- **variety (emotion colors — yellow=quip, red=anger, warm=happy):**
+  `varietyYellow`, `varietyDouble` (袋文字), `popShadow`, `hammerCallout`
+  (piko-hammer solution card), `varietyWhite`, `varietyPink`, `red`,
+  `orangeGradient`
+- **negative:** `cruelNavy`, `purpleGradient`
+- **cool/cinematic:** `coolMincho`, `cinemaSubtitle`, `neonCyan`, `glitchRGB`,
+  `luxuryGold`
+- **cute/pop:** `cuteMaruPink`, `cafeBrown`, `cutePop`, `handwriting`
 
-## Telop animations (9)
+## Telop animations (19)
 From the `TelopAnimation` contract:
-`none`, `slideIn`, `fadeOnly`, `slideFromLeft`, `fadeBlurFromBottom`,
-`slideLeftFadeBlur`, `fadeFromRight`, `fadeFromLeft`, `charByChar`.
+- **calm:** `none`, `fadeOnly`, `slideIn`, `slideFromLeft`, `fadeFromLeft`,
+  `fadeFromRight`, `fadeBlurFromBottom`, `slideLeftFadeBlur`
+- **punchy (variety):** `popIn` (bounce), `dropIn`, `zoomPunch`, `rotateIn`,
+  `shake` (tremble)
+- **cinematic:** `blurIn`, `tracking`, `wipeRight`, `charByChar` (typewriter)
+- **cute:** `charBounce` (per-char hop), `pulse`
 
 ## Steps
 1. Read `transcript_fixed.json`, `src/data/cutData.ts`, and `project-config.json`
@@ -37,22 +55,27 @@ From the `TelopAnimation` contract:
 
 2. **Split into meaning units (Claude).** Break the kept speech into short,
    readable telop lines (typically a clause/breath group). Keep each line within
-   `pacing.maxTelopChars` (e.g. ~16 for `insta-reels`, ~30 for `biz-youtube`);
-   if absent, size to the format — shorter lines for 9:16. Each unit gets a
-   start/end derived from the word timings. (`theme.telopPosition`/`safeArea`
-   are applied at render time, but for `center`/short-form keep lines tight so
-   they read in one beat.)
+   `pacing.maxTelopChars` (e.g. ~14 for `variety-skit`, ~30 for
+   `business-talk`); if absent, size to the format — shorter lines for 9:16.
+   Each unit gets a start/end derived from the word timings. Placement fields
+   (`theme.telopPosition`, `theme.telopY`, `theme.telopMaxWidthPct`, `safeArea`)
+   are applied at render time by the common template, so do not encode placement
+   into individual telop records.
 
 3. **Map source → edited time.** For each unit, convert its source start/end to
    edited-timeline seconds using `cutData` (drop or split any unit that straddles
    a removed region). **All telop times are edited-timeline seconds.**
 
-4. **Assign template + animation (Claude).** Default to the preset's
+4. **Assign template + animation (Claude).** Default to the style template's
    `theme.telopDefaultTemplate` / `theme.telopDefaultAnimation` for ordinary
    narration, then vary by intent: key/positive points → `emphasis`; problems,
    warnings, negative framing → `negative`. Pick an animation that fits the beat
    (e.g. `charByChar` for a punchy reveal, `fadeOnly`/`none` for calm narration,
-   `slideFromLeft`/`fadeFromRight` for transitions).
+   `slideFromLeft`/`fadeFromRight` for transitions). For recognizable beats
+   (quips, punchlines, flashbacks, chapter changes, hooks), use the proven
+   telop combos from `<plugin>/presets/patterns.json` (e.g. a strong quip →
+   `varietyDouble` × `zoomPunch`); `/cuerex-effects` will layer the matching
+   footage effects on the same beats. Guide: `docs/EDIT_PATTERNS.md`.
 
 5. **Write `src/data/telopData.json`** (the source of truth). `telopData.ts` is a
    thin module that imports this JSON and re-exports it with types — do **not**
@@ -89,8 +112,9 @@ From the `TelopAnimation` contract:
    ];
    ```
    Times are edited-timeline seconds. The **visual style is themed**
-   (`theme.segmentHeader.style`: `pill`/`chip`/`bar`, set per preset/format and
-   overridable per project) — you only choose the text and timing here.
+   (`theme.segmentHeader.style`: `pill`/`chip`/`bar`/`terminal`/`eraYellow`,
+   set by the style template and overridable per project) — you only choose the
+   text and timing here.
 
 ## Output
 - `src/data/telopData.json` (truth; `telopData.ts` re-exports it).

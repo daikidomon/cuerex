@@ -71,12 +71,18 @@ Cuerex は、ロー素材のトーキングヘッド動画を 8 つのチェー�
         InsertClipLayer.tsx
         TelopLayer.tsx
         SegmentTitleLayer.tsx
+        EffectLayer.tsx           # VideoEffects: effectData applied to the footage stack
         AudioTrackLayer.tsx       # the chosen audioTrack (main/sub/external)
         BgmLayer.tsx
         SeLayer.tsx
       telop/
-        templates.tsx             # 7 telop styles (registry)
-        animations.ts             # 9 animations (interpolation helpers)
+        templates.tsx             # 28 telop styles (rendering implementation)
+        registry.json             # telop discovery metadata (use cases, labels, SE hints)
+        registry.ts               # typed access to registry.json
+        animations.ts             # 19 animations (interpolation helpers)
+        fonts.ts                  # genre font stacks (gothic/maru/mincho/handwriting)
+      effects/
+        effects.tsx               # 15 video effects (registry)
     data/
       cutData.ts
       compositionData.ts          # which source in which box, over time (editMode)
@@ -86,6 +92,7 @@ Cuerex は、ロー素材のトーキングヘッド動画を 8 つのチェー�
       insertClipData.ts
       seData.ts
       bgmData.ts
+      effectData.ts               # video effects on the footage stack (VideoEffects)
       thumbnailData.ts            # ThumbnailCard content (title/subtitle/bg/accent)
 ```
 
@@ -133,28 +140,31 @@ Cuerex は**再利用可能な機能**と**プロジェクトコンテンツ**�
 
 fps デフォルトは 30。telop フォントサイズと画像アスペクト比はフォーマットから導出されます。
 
-## プリセット（`presets/*.json`、プラグインに同梱）
+## 共通テンプレート / 個別テンプレート（`presets/`、プラグインに同梱）
 
-**プリセット**はユースケースに最適化されたデフォルトのバンドルです — Remotion
-テンプレートは依然として**1 つ**ですが、プリセットは*データ*としてその上に重ねられます。
-各プリセットは `format`/`fps` と `theme`（キャプションのデフォルト、`telopFontScale`、
-`telopPosition`、`safeArea`）、および `pacing` ヒントを設定します。`/cuerex-init`
-はプリセットを一覧表示してユーザーに選択させ、その値を新しいプロジェクトの
-`project-config.json` にマージします（`preset` id を記録）。
+Cuerex の Remotion ランタイムは 1 つですが、プロジェクトの既定値は 2 層に分かれます。
 
-| id | ユースケース | format | 概要 |
-|----|----------|--------|------|
-| `biz-youtube` | ビジネス・教育 YouTube | 16:9 | ロワーサード字幕、落ち着いたパレット、テキスト多め |
-| `insta-reels` | Reels/Shorts | 9:16 | UI セーフエリア内のセンター字幕、大きなテキスト、素早い表示 |
-| `square-feed` | 正方形フィード投稿 | 1:1 | センター字幕、中間的なデザイン |
+- **共通テンプレート**（`presets/common/*.json`）はプラットフォーム/レイアウトの規則です。
+  `format`、`fps`、セーフエリア、テロップのフォント倍率、幅、表示位置を持ちます。
+  例: `youtube-shorts`、`tiktok-vertical`、`instagram-reels`、`youtube-landscape`。
+- **個別テンプレート**（`presets/styles/*.json`）はコンテンツ別の見た目規則です。
+  テロップ色/テンプレート、アニメーション、セグメント見出し、pacing を持ちます。
+  例: `variety-skit`、`explainer`、`business-talk`。
 
-`src/cuerex/config.ts` は `theme` を `DEFAULT_THEME` に折り込むため、プリセット・テーマ
-なしのプロジェクトは以前と同様にレンダリングされます。`TelopLayer` は配置のために
-`telopPosition` + `safeArea` を読み込み、`SegmentTitleLayer` は `safeArea.top` を
-読み込み、`baseFontSize` には `telopFontScale` が含まれます。`theme.telopDefault*` と
-`pacing.maxTelopChars` は `/cuerex-subtitles` スキルを誘導します。プリセットは
-公式・プラグイン同梱です。新しい `presets/<id>.json` を追加することで追加できます
-（`/cuerex-init` が自動検出します）。スキーマは `presets/README.md` を参照してください。
+新規プロジェクトは `project-config.json` に `commonTemplate` と `styleTemplate` を記録します。
+マージ済みの `theme` もプロジェクトに保存するため、Remotion テンプレートは自己完結します。
+旧来の結合済みプリセット（`presets/*.json`）は `preset` フィールドで引き続き利用できます。
+
+マージ順は、ランタイム既定値 → 共通テンプレート → 個別テンプレート → 明示的な
+プロジェクト/ユーザー上書きです。共通テンプレートはプラットフォーム安全性
+（`safeArea`、`telopY`、`telopMaxWidthPct`）を持ち、個別テンプレートは見た目を持ちます。
+
+`src/cuerex/config.ts` は `theme` を `DEFAULT_THEME` に折り込むため、テンプレート/テーマなしの
+プロジェクトは以前と同様にレンダリングされます。`TelopLayer` はまず `telopY` を読み、
+なければ `telopPosition` + `safeArea` にフォールバックします。`SegmentTitleLayer` は
+`safeArea.top` を読み込み、`baseFontSize` には `telopFontScale` が含まれます。
+`theme.telopDefault*` と `pacing.maxTelopChars` は `/cuerex-subtitles` スキルを誘導します。
+スキーマは `presets/README.md` を参照してください。
 
 ## データファイルコントラクト（TypeScript）
 
@@ -182,7 +192,12 @@ fps デフォルトは 30。telop フォントサイズと画像アスペクト�
   },
   "sync":  { "subOffsetSec": 0, "audioOffsetSec": 0 }, // align to main clock
   "audioTrack": "sub",           // "audio" | "main" | "sub" (which audio plays)
-  "modeParams": { "pip": { "position": "bottomRight", "widthPct": 0.28 } },
+  "composer": {
+    "template": "fixed-pip",      // fixed-pip | dualcam-basic | screencast | vlog | interview
+    "params": { "pip": { "position": "bottomRight", "widthPct": 0.28 } }
+  },
+  // Legacy alias still accepted:
+  // "modeParams": { "pip": { "position": "bottomRight", "widthPct": 0.28 } },
 
   // Base-timeline clip registry (id -> file). Lets the base track be an ordered
   // sequence of clips (concatenation). Omitted => one clip "main" from
@@ -194,18 +209,22 @@ fps デフォルトは 30。telop フォントサイズと画像アスペクト�
     { "id": "002", "src": "public/source/002.mp4" }
   ],
 
-  // Optional, injected by the chosen preset (see ## Presets). Omitted =>
+  // Optional, injected by chosen common/style templates. Omitted =>
   // src/cuerex/config.ts DEFAULT_THEME applies, so older projects still render.
-  "preset": "insta-reels",
+  "commonTemplate": "youtube-shorts",
+  "styleTemplate": "variety-skit",
+  "preset": "era-skit-shorts",              // legacy combined-preset id, optional
   "theme": {
-    "telopDefaultTemplate": "whiteBlueV2",   // TelopTemplate
-    "telopDefaultAnimation": "charByChar",   // TelopAnimation
-    "telopFontScale": 1.15,                  // multiplier on baseFontSize
+    "telopDefaultTemplate": "varietyWhite",  // TelopTemplate
+    "telopDefaultAnimation": "fadeOnly",     // TelopAnimation
+    "telopFontScale": 0.92,                  // multiplier on baseFontSize
     "telopPosition": "center",               // "center" | "lowerThird"
-    "safeArea": { "top": 0.14, "bottom": 0.20 }, // fraction of height kept clear
-    "segmentHeader": { "style": "chip" }     // scene-header style: "bar"|"chip"|"pill"
+    "telopY": 0.58,                          // absolute caption center Y
+    "telopMaxWidthPct": 0.9,                 // max caption width
+    "safeArea": { "top": 0.12, "bottom": 0.18 }, // fraction of height kept clear
+    "segmentHeader": { "style": "eraYellow" } // "bar"|"chip"|"pill"|"terminal"|"eraYellow"
   },
-  "pacing": { "maxTelopChars": 16 }          // subtitles-skill hint
+  "pacing": { "maxTelopChars": 14 }          // subtitles-skill hint
 }
 ```
 
@@ -428,6 +447,9 @@ export const bgmData: Bgm[];
 1. CompositionLayer（`compositionData` に従って main/sub を合成、`cutData` で時間変換。**動画はミュート** — 音声は別トラック）
 2. InsertImageLayer
 3. InsertClipLayer（HyperFrames モーションクリップ、オプション）
+   （1〜3 は **VideoEffects**（`EffectLayer.tsx`）でラップされ、`effectData` の
+   ズーム/揺れ/色調/オーバーレイ系エフェクトが映像スタックにのみ適用される。
+   テロップには掛からない）
 4. TelopLayer
 5. SegmentTitleLayer
 6. AudioTrackLayer（選択された `audioTrack`: 外部 `audio` / `sub` / `main`、`cutData` で時間変換）
@@ -436,26 +458,27 @@ export const bgmData: Bgm[];
 
 ## 編集モード（`editmodes/*.json`、プラグインに同梱）
 
-`format`（寸法）と `preset`（スタイリング）に並ぶ第 3 の軸: **編集モード**は
-*ソース構造*と*ソースの合成方法*を決定します。単一の `sourceVideo` は 3 つのスロット —
+共通/個別テンプレートとは独立して、**編集モード**は*ソース構造*と*ソースの合成方法*を
+決定します。単一の `sourceVideo` は 3 つのスロット —
 `main`（動画1）、`sub`（動画2）、`audio`（音声・ナレーション）— に一般化され、
 `sync` オフセット（`fileTime = master − offset`）で**main**クロックに同期されます。
 どの音声を再生するかは `audioTrack`（`audio`/`sub`/`main`）で決まり、動画はミュートされ
-`AudioTrackLayer` が 1 トラックを再生します。すべてのモードが同じ `compositionData` を
-出力するため、レンダラーとエディタ改善レイヤーは共有されます。新しいモードは新しい
+`AudioTrackLayer` が 1 トラックを再生します。`compose` は抽象的な複数ソース配置エンジン
+である Composer を有効にします。Composer テンプレートはすべて同じ `compositionData` を
+出力するため、レンダラーとエディタ改善レイヤーは共有されます。新しいテンプレートは新しい
 初稿ジェネレータにすぎません。
 
 | mode | sources | 概要 |
 |------|---------|------|
 | `solo` | main | 動画 1 本、フルフレーム、メイン音声（レガシーデフォルト） |
-| `compose` | main (+sub +audio) | main フル + sub 常時 pip + 音声トラック 1 本 |
+| `compose` | main (+sub +audio) | Composer Core。既定テンプレートは `fixed-pip` |
 
 `/cuerex-init` は `editmodes/*.json` を一覧表示し、`editMode`/`sources`/`sync`/
-`audioTrack`/`modeParams` を書き込みます。`/cuerex-compose` は compose 用の
-`compositionData`（1 つのフル尺セグメント: main フル + sub pip）を生成します。
+`audioTrack`/`composer` を書き込みます。`/cuerex-compose` は `composer.template` から
+`compositionData` を生成します。
 `compositionData` がない場合 → `CompositionLayer` は `main` フルをレンダリング
 （レガシー動作）するため、古いプロジェクトは変更なしにレンダリングされます。
-将来のモード（`screencast`、`vlog`、`dualcam`）もこれを再利用します。
+`fixed-pip`、`dualcam-basic`、`screencast`、`vlog`、`interview` などのテンプレートがこれを再利用します。
 `docs/COMPOSE_DESIGN.md` と `editmodes/README.md` を参照してください。
 
 ## クリップシーケンス（マルチクリップベースタイムライン）

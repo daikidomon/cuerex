@@ -36,6 +36,9 @@ From the `EffectType` contract:
 ## Steps
 1. **Read** `telopData.json` (and `seData.ts` if present) to find beats worth
    accenting: reactions, reveals, punchlines, emotional shifts, scene changes.
+   If a `/cuerex-watch` pack exists (`work/watch/<name>/`), check its grids —
+   reactions, reveals, and scene changes are visual events, so anchor effects
+   to what is actually on screen rather than guessing from text.
 
 2. **Map beat → pattern or effect (Claude).** Prefer a pattern from
    `presets/patterns.json` when the beat matches its `when` (e.g. a punchline

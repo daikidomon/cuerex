@@ -14,24 +14,29 @@ this skill the Remotion project is ready to receive data from later skills.
 ## Inputs
 - User answers to the hearing (see Steps).
 - The plugin template at `${CLAUDE_PLUGIN_ROOT}/templates/remotion/`.
-- The bundled presets at `${CLAUDE_PLUGIN_ROOT}/presets/*.json`.
+- The bundled common templates at `${CLAUDE_PLUGIN_ROOT}/presets/common/*.json`.
+- The bundled style templates at `${CLAUDE_PLUGIN_ROOT}/presets/styles/*.json`.
+- Legacy combined presets at `${CLAUDE_PLUGIN_ROOT}/presets/*.json`.
 - The bundled edit modes at `${CLAUDE_PLUGIN_ROOT}/editmodes/*.json`.
 - The user's raw source media file(s) (any path on disk).
 
 ## Steps
-1. **Hearing.** List the available **edit modes** and **presets**, let the user
-   pick, then collect the rest. Do not proceed until you have all of them:
+1. **Hearing.** List the available **edit modes**, **common templates**, and
+   **style templates**, let the user pick, then collect the rest. Do not proceed
+   until you have all of them:
    - **Edit mode** — read `${CLAUDE_PLUGIN_ROOT}/editmodes/*.json` and present
      each `label`/`description`. The mode decides the source structure:
      - `solo` — one video (talking head). `requires: [main]`.
-     - `compose` — main video full-frame + sub video as a persistent pip + one
-       audio track. `requires: [main]`, `optional: [sub, audio]`.
+     - `compose` — Composer core for synchronized multi-source layout. It uses
+       a `composer.template` such as `fixed-pip`, `dualcam-basic`, `screencast`,
+       `vlog`, or `interview`. `requires: [main]`, `optional: [sub, audio]`.
    - **Source media** — collect a path per slot the mode needs:
      - `main` (動画1) — always; e.g. a screen recording. **The base track may be
        a single video OR an ordered sequence of clips** (concatenation): if the
        user provides multiple ordered files, register them as `clips` (see
        ARCHITECTURE.md ## Clip sequence). Ask for the clip order.
-     - `sub` (動画2) — for `compose`; e.g. a performer/facecam video.
+     - `sub` (動画2) — for Composer templates; e.g. a second camera,
+       performer/facecam video, hand camera, or screen recording.
      - `audio` (音声) — optional external narration track.
      - **Audio routing**: if a separate `audio` file is given → `audioTrack:"audio"`.
        Else if the **sub video carries the narration** (performer/narration cam)
@@ -40,11 +45,23 @@ this skill the Remotion project is ready to receive data from later skills.
        separately and drift, ask for a manual `subOffsetSec`/`audioOffsetSec`
        (master clock = main; a slot's file time = master − offset). Auto audio
        sync is not part of this mode.
-   - **Preset** — read `${CLAUDE_PLUGIN_ROOT}/presets/*.json` and present each
-     `label`/`description` (e.g. `biz-youtube`, `insta-reels`, `square-feed`).
-     The preset supplies the **format**, **fps**, a **theme** (caption defaults,
-     font scale, position, safe areas), and **pacing** hints. The user may
-     override the format afterward, but default to the preset's.
+   - **Common template** — read `${CLAUDE_PLUGIN_ROOT}/presets/common/*.json`
+     and present each `label`/`description` (e.g. `youtube-shorts`,
+     `tiktok-vertical`, `instagram-reels`, `youtube-landscape`). This is the
+     platform/layout layer. It supplies the **format**, **fps**, safe areas,
+     caption font scale, caption width, and caption placement (`telopY`) that
+     should be reused for that platform. The user may override the format after
+     choosing it, but default to the common template's format.
+   - **Style template** — read `${CLAUDE_PLUGIN_ROOT}/presets/styles/*.json`
+     and present each `label`/`description` (e.g. `variety-skit`, `explainer`,
+     `business-talk`). This is the content/style layer. It supplies caption
+     color/template, animation, segment-title style, and pacing hints. It should
+     not override platform-safe placement unless the user explicitly requests a
+     custom layout.
+   - **Legacy preset** — if the user asks for an old preset id or a root
+     `${CLAUDE_PLUGIN_ROOT}/presets/*.json` preset fits exactly, it can still be
+     used as a combined preset. Prefer the new common/style split for new
+     projects.
    - **Project name** — used as the output directory name.
    - **Language** — e.g. `ja`, `en` (BCP-47-ish code used by Whisper).
    - **Speaker diarization?** — yes/no. If yes, transcription uses the
@@ -56,14 +73,19 @@ this skill the Remotion project is ready to receive data from later skills.
    cp -R "${CLAUDE_PLUGIN_ROOT}/templates/remotion/." "<projectName>/"
    ```
 
-3. **Write `<projectName>/project-config.json`** by merging the chosen edit mode
-   and preset with the hearing answers. Copy `format`/`fps`/`theme`/`pacing`
-   from the preset and `modeParams` from the edit mode; record `editMode`, the
-   `sources` actually provided, `sync`, and `audioTrack`:
+3. **Write `<projectName>/project-config.json`** by merging the chosen edit mode,
+   common template, style template, and hearing answers. Merge in this order:
+   template defaults → common template → style template → explicit user/project
+   overrides. Copy `format`/`fps` from the common template; merge `theme` and
+   `pacing` from both templates; record `commonTemplate`, `styleTemplate`,
+   `editMode`, the `sources` actually provided, `sync`, `audioTrack`, and
+   `composer.template`:
+   You may use `scripts/merge_templates.py --common <id> --style <id>` to produce
+   the merged `format`/`fps`/`theme`/`pacing` payload.
    ```jsonc
    {
      "projectName": "<projectName>",
-     "format": "16:9",            // from preset (or user override)
+     "format": "9:16",            // from common template (or user override)
      "fps": 30,
      "language": "ja",
      "editMode": "compose",       // chosen edit mode id
@@ -74,7 +96,10 @@ this skill the Remotion project is ready to receive data from later skills.
      },
      "sync": { "subOffsetSec": 0, "audioOffsetSec": 0 },
      "audioTrack": "sub",         // "audio" | "sub" | "main" per the hearing
-     "modeParams": { "pip": { "position": "bottomRight", "widthPct": 0.28 } },
+     "composer": {
+       "template": "fixed-pip",    // or "dualcam-basic" / "screencast" / "vlog" / "interview"
+       "params": { "pip": { "position": "bottomRight", "widthPct": 0.28 } }
+     },
      // For a multi-clip base track (concatenation), register the clips in order.
      // Omit for a single video. With clips, audioTrack "main" = each clip's audio.
      "clips": [
@@ -83,17 +108,31 @@ this skill the Remotion project is ready to receive data from later skills.
      ],
      "whisperModel": "large-v3",
      "speakerDiarization": false,
-     "preset": "biz-youtube",     // chosen preset id (omit if none)
-     "theme": { /* copied from the preset */ },
-     "pacing": { "maxTelopChars": 30 }
+     "commonTemplate": "youtube-shorts",
+     "styleTemplate": "variety-skit",
+     "theme": {
+       "telopDefaultTemplate": "varietyWhite",
+       "telopDefaultAnimation": "fadeOnly",
+       "telopFontScale": 0.92,
+       "telopPosition": "center",
+       "telopY": 0.58,
+       "telopMaxWidthPct": 0.9,
+       "safeArea": { "top": 0.12, "bottom": 0.18 },
+       "segmentHeader": { "style": "eraYellow" }
+     },
+     "pacing": { "maxTelopChars": 14 }
    }
    ```
    `src/cuerex/config.ts` reads this file: it derives width/height from `format`,
    normalizes `sources` (legacy `sourceVideo` still accepted → `sources.main`,
    `editMode:"solo"`), folds `theme` over `DEFAULT_THEME`, and exposes the source
-   model. For `solo`, use `editMode:"solo"`, a single `sources.main`, and
-   `audioTrack:"main"` (omit `sub`/`audio`/`modeParams`). Omit `preset`/`theme`/
-   `pacing` if no preset fits.
+   model. `theme.telopY` is an absolute caption center position and takes
+   priority over `telopPosition`; common templates use it to avoid platform UI.
+   For `solo`, use `editMode:"solo"`, a single `sources.main`, and
+   `audioTrack:"main"` (omit `sub`/`audio`/`composer`). Omit
+   `commonTemplate`/`styleTemplate`/`theme`/`pacing` if no template fits.
+   `preset` is accepted as a legacy combined-preset id, and `modeParams` is
+   accepted only as a legacy alias for `composer.params`.
 
 4. **Place the source media** under `<projectName>/public/source/` (copy, never
    move — originals must stay untouched). Use one filename per slot, matching the
@@ -103,7 +142,7 @@ this skill the Remotion project is ready to receive data from later skills.
    mkdir -p "<projectName>/public/source"
    # main (e.g. screen recording) — bake rotation:
    ffmpeg -i "<mainPath>" -c:a copy "<projectName>/public/source/main.mp4"
-   # sub (e.g. performer/narration cam), only for compose:
+   # sub (e.g. performer/narration cam or second camera), only for compose:
    ffmpeg -i "<subPath>"  -c:a copy "<projectName>/public/source/sub.mp4"
    # external audio, only if provided:
    cp "<audioPath>" "<projectName>/public/source/narration.wav"
@@ -141,6 +180,6 @@ this skill the Remotion project is ready to receive data from later skills.
 
 ## Next step
 Run `/cuerex-transcribe` to produce `transcript.json`. (For `editMode: "compose"`,
-`/cuerex-compose` runs after `/cuerex-cut` to write `compositionData.ts`; for
-`solo`, no compose step is needed.) Optionally, `/cuerex-thumbnail` adds an
-opening/cover card as the first (image) clip.
+`/cuerex-compose` runs after `/cuerex-cut` and uses `composer.template` to write
+`compositionData.ts`; for `solo`, no compose step is needed.) Optionally,
+`/cuerex-thumbnail` adds an opening/cover card as the first (image) clip.

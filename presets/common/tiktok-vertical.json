@@ -1,0 +1,17 @@
+{
+  "id": "tiktok-vertical",
+  "kind": "common",
+  "label": "TikTok 共通（9:16）",
+  "description": "TikTok向けの共通配置。右側アクションUIと下部キャプション領域を避けるため、テロップ幅を少し絞り、中央よりやや下に置く。",
+  "platform": "tiktok",
+  "format": "9:16",
+  "fps": 30,
+  "theme": {
+    "telopFontScale": 0.9,
+    "telopPosition": "center",
+    "telopY": 0.56,
+    "telopMaxWidthPct": 0.84,
+    "safeArea": { "top": 0.12, "bottom": 0.24 }
+  },
+  "pacing": { "maxTelopChars": 15 }
+}

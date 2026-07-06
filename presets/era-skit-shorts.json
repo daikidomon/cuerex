@@ -1,0 +1,20 @@
+{
+  "id": "era-skit-shorts",
+  "label": "時代別コントShorts（縦・9:16）",
+  "description": "Vertical skit/comparison short modeled after era-by-era comedy edits: bright yellow title bands, bottom era labels, bold variety captions, and fast character-cut pacing.",
+  "commonTemplate": "youtube-shorts",
+  "styleTemplate": "variety-skit",
+  "format": "9:16",
+  "fps": 30,
+  "theme": {
+    "telopDefaultTemplate": "varietyWhite",
+    "telopDefaultAnimation": "fadeOnly",
+    "telopFontScale": 0.92,
+    "telopPosition": "center",
+    "telopY": 0.58,
+    "telopMaxWidthPct": 0.9,
+    "safeArea": { "top": 0.12, "bottom": 0.18 },
+    "segmentHeader": { "style": "eraYellow" }
+  },
+  "pacing": { "maxTelopChars": 14 }
+}

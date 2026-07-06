@@ -1,0 +1,17 @@
+{
+  "id": "instagram-reels",
+  "kind": "common",
+  "label": "Instagram Reels 共通（9:16）",
+  "description": "Instagram Reels向けの共通配置。上部プロフィール/下部アクション領域を避けつつ、人物の胸下付近に読みやすい大きさで置く。",
+  "platform": "instagram-reels",
+  "format": "9:16",
+  "fps": 30,
+  "theme": {
+    "telopFontScale": 0.92,
+    "telopPosition": "center",
+    "telopY": 0.58,
+    "telopMaxWidthPct": 0.9,
+    "safeArea": { "top": 0.12, "bottom": 0.2 }
+  },
+  "pacing": { "maxTelopChars": 16 }
+}

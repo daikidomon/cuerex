@@ -1,0 +1,17 @@
+{
+  "id": "youtube-shorts",
+  "kind": "common",
+  "label": "YouTube Shorts 共通（9:16）",
+  "description": "YouTube Shorts向けの共通配置。参照動画と同じく、通常テロップを顔中央ではなく胸下付近に固定し、下部UIと重ならない余白を確保する。",
+  "platform": "youtube-shorts",
+  "format": "9:16",
+  "fps": 30,
+  "theme": {
+    "telopFontScale": 0.92,
+    "telopPosition": "center",
+    "telopY": 0.58,
+    "telopMaxWidthPct": 0.9,
+    "safeArea": { "top": 0.12, "bottom": 0.18 }
+  },
+  "pacing": { "maxTelopChars": 16 }
+}

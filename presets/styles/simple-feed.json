@@ -1,0 +1,12 @@
+{
+  "id": "simple-feed",
+  "kind": "style",
+  "label": "シンプル / フィード",
+  "description": "フィード投稿や汎用動画向け。癖の少ない白文字・青フチで、正方形や横型にも馴染む見た目。",
+  "theme": {
+    "telopDefaultTemplate": "whiteBlue",
+    "telopDefaultAnimation": "fadeOnly",
+    "segmentHeader": { "style": "chip" }
+  },
+  "pacing": { "maxTelopChars": 20 }
+}

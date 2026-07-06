@@ -1,0 +1,12 @@
+{
+  "id": "cute-pop",
+  "kind": "style",
+  "label": "かわいい / ポップ",
+  "description": "美容・ペット・日常系。丸ゴシックの袋文字(ピンク×白フチ)、ぽよんと弾む登場。エフェクトはキラキラ/ドリームグローが好相性。",
+  "theme": {
+    "telopDefaultTemplate": "cuteMaruPink",
+    "telopDefaultAnimation": "popIn",
+    "segmentHeader": { "style": "chip" }
+  },
+  "pacing": { "maxTelopChars": 14 }
+}

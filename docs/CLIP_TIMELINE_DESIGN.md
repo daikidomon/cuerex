@@ -156,7 +156,8 @@ re-render is a new `out/vN`.
 - **Overlay/compose over a clip sequence** (sub PiP, per-clip sync) — deferred;
   noted that compositionData's `main` slot will resolve to "the active base clip."
 - **Transitions between clips** (crossfade/dip) — future; contract leaves room.
-- **Per-clip preset/format** — one format per project for now.
+- **Per-clip common/style template or format** — one format/template set per
+  project for now.
 - **Gaps / black between clips** — concatenation only; no timeline gaps.
 
 ## 10. Edge cases

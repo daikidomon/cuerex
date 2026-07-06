@@ -1,0 +1,17 @@
+{
+  "id": "instagram-square-feed",
+  "kind": "common",
+  "label": "Instagram フィード共通（1:1）",
+  "description": "正方形フィード向けの共通配置。上下の余白を残し、中央より少し下に字幕を置いて人物の顔を避ける。",
+  "platform": "instagram-feed",
+  "format": "1:1",
+  "fps": 30,
+  "theme": {
+    "telopFontScale": 0.9,
+    "telopPosition": "center",
+    "telopY": 0.56,
+    "telopMaxWidthPct": 0.86,
+    "safeArea": { "top": 0.08, "bottom": 0.1 }
+  },
+  "pacing": { "maxTelopChars": 20 }
+}

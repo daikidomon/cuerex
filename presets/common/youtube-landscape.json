@@ -1,0 +1,16 @@
+{
+  "id": "youtube-landscape",
+  "kind": "common",
+  "label": "YouTube 横型 共通（16:9）",
+  "description": "YouTube横型動画向けの共通配置。字幕・再生UIと重なりにくいローワーサード配置にし、横長画面で長文を読みやすくする。",
+  "platform": "youtube",
+  "format": "16:9",
+  "fps": 30,
+  "theme": {
+    "telopFontScale": 0.82,
+    "telopPosition": "lowerThird",
+    "telopMaxWidthPct": 0.72,
+    "safeArea": { "top": 0.07, "bottom": 0.1 }
+  },
+  "pacing": { "maxTelopChars": 30 }
+}

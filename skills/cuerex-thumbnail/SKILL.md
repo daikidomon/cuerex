@@ -29,7 +29,7 @@ variant at the end.
      // image: "public/images/bg.png"  // optional background photo
    };
    ```
-   Keep the title short and punchy (it's a hook). Match the project's vibe/preset.
+   Keep the title short and punchy (it's a hook). Match the project's vibe/style template.
 
 2. **Render the card to a still PNG** at the project's dimensions:
    ```bash

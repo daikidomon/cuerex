@@ -2,6 +2,8 @@
   "id": "square-feed",
   "label": "フィード正方形（1:1）",
   "description": "Square feed post (Instagram/X feed). Centered captions, neutral middle-ground sizing and pacing.",
+  "commonTemplate": "instagram-square-feed",
+  "styleTemplate": "simple-feed",
   "format": "1:1",
   "fps": 30,
   "theme": {
@@ -9,6 +11,8 @@
     "telopDefaultAnimation": "fadeOnly",
     "telopFontScale": 1.05,
     "telopPosition": "center",
+    "telopY": 0.56,
+    "telopMaxWidthPct": 0.86,
     "safeArea": { "top": 0.08, "bottom": 0.10 },
     "segmentHeader": { "style": "chip" }
   },

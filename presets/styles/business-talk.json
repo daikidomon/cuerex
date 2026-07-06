@@ -1,0 +1,12 @@
+{
+  "id": "business-talk",
+  "kind": "style",
+  "label": "ビジネス / 講義",
+  "description": "ビジネス・講義向け。白文字と青フチの落ち着いた字幕、控えめな動き、情報量を確保する見た目。",
+  "theme": {
+    "telopDefaultTemplate": "whiteBlue",
+    "telopDefaultAnimation": "fadeOnly",
+    "segmentHeader": { "style": "pill" }
+  },
+  "pacing": { "maxTelopChars": 30 }
+}

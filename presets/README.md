@@ -1,47 +1,92 @@
-# Cuerex presets
+# Cuerex Templates And Presets
 
-A **preset** is a use-case-optimized bundle of defaults. The pipeline ships one
-Remotion template; a preset layers on top of it as data — it sets the format and
-a `theme` (caption defaults, sizing, safe areas) plus `pacing` hints, without
-duplicating the template. `/cuerex-init` lets the user pick a preset and merges
-its values into the new project's `project-config.json`.
+Cuerex separates two concerns that used to be bundled into one `preset`:
 
-Currently these are **official, plugin-bundled** presets only. To add one, drop
-a new `<id>.json` here following the schema below; `/cuerex-init` discovers it
-automatically.
+- **Common templates** (`presets/common/*.json`) define platform/layout rules:
+  format, fps, safe areas, caption font scale, caption width, and caption
+  placement that should be reused for Instagram Reels, TikTok, YouTube Shorts,
+  YouTube landscape, etc.
+- **Style templates** (`presets/styles/*.json`) define content-specific visual
+  style: caption color/template, animation, segment-title style, and pacing for
+  formats such as skit, explainer, business talk, or simple feed videos.
 
-## Schema
+Legacy bundled presets in `presets/*.json` still exist as combined presets for
+backward compatibility. New projects should record both `commonTemplate` and
+`styleTemplate`, then store the merged output in `project-config.json`.
+
+**Edit-pattern recipes** (`presets/patterns.json`) are a third, independent
+registry: proven telop × effect × SE combos with beat-relative timings, used
+by `/cuerex-subtitles` `/cuerex-effects` `/cuerex-se`. They are not merged
+into `project-config.json` — skills read them directly. Docs:
+`docs/EDIT_PATTERNS.md`; samples: `scripts/render_catalog.py --only pattern`.
+
+## Merge Order
+
+When creating a project, merge in this order:
+
+1. Template defaults from `src/cuerex/config.ts`.
+2. The chosen common template.
+3. The chosen style template.
+4. Explicit project/user overrides.
+
+Common templates own platform safety (`format`, `safeArea`, `telopY`,
+`telopMaxWidthPct`). Style templates should avoid overriding those unless the
+project explicitly needs a custom layout.
+
+## Common Template Schema
 
 ```jsonc
 {
-  "id": "insta-reels",                 // unique id, matches the filename
-  "label": "Instagram Reels（縦・9:16）", // shown in the init picker
-  "description": "...",                // one line, what this preset is for
-  "format": "9:16",                    // "16:9" | "9:16" | "1:1"
+  "id": "youtube-shorts",
+  "kind": "common",
+  "label": "YouTube Shorts 共通（9:16）",
+  "description": "...",
+  "platform": "youtube-shorts",
+  "format": "9:16",
   "fps": 30,
   "theme": {
-    "telopDefaultTemplate": "whiteBlueV2", // default TelopTemplate (subtitles skill hint)
-    "telopDefaultAnimation": "charByChar",  // default TelopAnimation (subtitles skill hint)
-    "telopFontScale": 1.15,            // multiplier on the base caption font size
-    "telopPosition": "center",         // "center" | "lowerThird"
-    "safeArea": { "top": 0.14, "bottom": 0.20 }, // fraction of height kept clear of UI
-    "segmentHeader": { "style": "chip" } // scene header: "bar" | "chip" | "pill"
+    "telopFontScale": 0.92,
+    "telopPosition": "center",
+    "telopY": 0.58,
+    "telopMaxWidthPct": 0.9,
+    "safeArea": { "top": 0.12, "bottom": 0.18 }
   },
-  "pacing": { "maxTelopChars": 16 }    // max chars per caption line (subtitles skill hint)
+  "pacing": { "maxTelopChars": 16 }
 }
 ```
 
-### What each field affects
-- **`format` / `fps`** → composition dimensions (`src/cuerex/config.ts`, `FORMAT_PRESETS`).
-- **`theme.telopFontScale`** → `baseFontSize` in `src/cuerex/config.ts` (all caption/title sizes derive from it).
-- **`theme.telopPosition` + `theme.safeArea`** → caption placement in `TelopLayer`
-  (`center` keeps text within the safe band; `lowerThird` anchors above the bottom safe margin).
-  `safeArea.top` also sets the segment-header top margin.
-- **`theme.segmentHeader.style`** → per-scene top label style in `SegmentTitleLayer`
-  (`pill` = top-left, `chip` = top-center badge, `bar` = full-width top band).
-  Default by orientation (portrait → `chip`, landscape → `pill`).
-- **`theme.telopDefault*` / `pacing.maxTelopChars`** → hints the `/cuerex-subtitles`
-  skill uses when authoring `telopData.ts` (default style, line length).
+## Style Template Schema
 
-Anything not set falls back to the template's `DEFAULT_THEME` in `src/cuerex/config.ts`,
-so a project with no preset still renders.
+```jsonc
+{
+  "id": "variety-skit",
+  "kind": "style",
+  "label": "バラエティ / コント",
+  "description": "...",
+  "theme": {
+    "telopDefaultTemplate": "varietyWhite",
+    "telopDefaultAnimation": "fadeOnly",
+    "segmentHeader": { "style": "eraYellow" }
+  },
+  "pacing": { "maxTelopChars": 14 }
+}
+```
+
+## Runtime Fields
+
+- `format` / `fps` → composition dimensions and timing.
+- `theme.telopFontScale` → base caption size.
+- `theme.telopPosition` → legacy placement mode: `center` or `lowerThird`.
+- `theme.telopY` → absolute caption center Y as a fraction of frame height. When
+  set, it takes priority over `telopPosition`; this is how platform common
+  templates lock captions away from app UI.
+- `theme.telopMaxWidthPct` → max caption width as a fraction of frame width.
+- `theme.safeArea` → top/bottom UI-safe zones used by captions, segment titles,
+  and Composer PIP placement.
+- `theme.segmentHeader.style` → scene header style (`bar`, `chip`, `pill`,
+  `terminal`, `eraYellow`).
+- `theme.telopDefault*` / `pacing.maxTelopChars` → authoring hints for
+  `/cuerex-subtitles`.
+
+Anything not set falls back to `DEFAULT_THEME` in `src/cuerex/config.ts`, so a
+project with no templates still renders.

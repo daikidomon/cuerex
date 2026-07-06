@@ -1,0 +1,12 @@
+{
+  "id": "explainer",
+  "kind": "style",
+  "label": "解説 / Tips",
+  "description": "解説・Tips向け。青い字幕ボックス、チャー単位の表示、短いフレーズでテンポよく理解させる見た目。",
+  "theme": {
+    "telopDefaultTemplate": "whiteBlueV2",
+    "telopDefaultAnimation": "charByChar",
+    "segmentHeader": { "style": "chip" }
+  },
+  "pacing": { "maxTelopChars": 16 }
+}

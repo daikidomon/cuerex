@@ -1,0 +1,12 @@
+{
+  "id": "variety-skit",
+  "kind": "style",
+  "label": "バラエティ / コント",
+  "description": "コント・リアクション向け。太い白文字、黒フチ、黄色のタイトル/年代ラベルなど、短尺で瞬間的に読ませる見た目。",
+  "theme": {
+    "telopDefaultTemplate": "varietyWhite",
+    "telopDefaultAnimation": "fadeOnly",
+    "segmentHeader": { "style": "eraYellow" }
+  },
+  "pacing": { "maxTelopChars": 14 }
+}

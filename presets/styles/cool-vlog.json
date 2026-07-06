@@ -1,0 +1,12 @@
+{
+  "id": "cool-vlog",
+  "kind": "style",
+  "label": "かっこいい / シネマVlog",
+  "description": "シネマティックVlog・ミニマル系。白明朝の字間広めテロップ、ブラーイン、控えめな動き。エフェクトはビネット/光漏れ/ドリームグローが好相性。",
+  "theme": {
+    "telopDefaultTemplate": "coolMincho",
+    "telopDefaultAnimation": "blurIn",
+    "segmentHeader": { "style": "bar" }
+  },
+  "pacing": { "maxTelopChars": 20 }
+}

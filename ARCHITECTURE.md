@@ -361,9 +361,15 @@ Kept segments; edited timeline = their concatenation in array order. `clipId`
 names which clip (from project-config `clips`) the segment comes from; omit it
 for a single-source project (defaults to `"main"`). Times are clip-local source
 seconds. Segments from different clips, concatenated, = a multi-clip timeline
-(see ## Clip sequence).
+(see ## Clip sequence). Optional `speed` changes playback rate for that segment;
+optional `transition` describes how the cut into the segment is bridged.
 ```ts
-export interface KeepSegment { clipId?: string; sourceStart: number; sourceEnd: number; reason?: string }
+export type TransitionType = "crossfade" | "dipToBlack" | "dipToWhite";
+export interface Transition { type: TransitionType; duration: number }
+export interface KeepSegment {
+  clipId?: string; sourceStart: number; sourceEnd: number; reason?: string;
+  speed?: number; transition?: Transition;
+}
 export const cutData: KeepSegment[];
 ```
 
@@ -451,17 +457,18 @@ export const bgmData: Bgm[];
 ## Layer z-order (back → front)
 1. CompositionLayer (sources main/sub composited per `compositionData`,
    time-warped by `cutData`; **video muted** — audio is separate)
-2. InsertImageLayer
-3. InsertClipLayer (HyperFrames motion clips; optional)
-   (1–3 are wrapped by **VideoEffects** — `EffectLayer.tsx` — which applies
+2. TransitionLayer (cut-point crossfade / dip from `KeepSegment.transition`)
+3. InsertImageLayer
+4. InsertClipLayer (HyperFrames motion clips; optional)
+   (1–4 are wrapped by **VideoEffects** — `EffectLayer.tsx` — which applies
    `effectData` zoom/shake/grade/overlay effects to the footage stack only,
    never to captions)
-4. TelopLayer
-5. SegmentTitleLayer
-6. AudioTrackLayer (the chosen `audioTrack`: external `audio` / `sub` / `main`,
+5. TelopLayer
+6. SegmentTitleLayer
+7. AudioTrackLayer (the chosen `audioTrack`: external `audio` / `sub` / `main`,
    time-warped by `cutData`)
-7. BgmLayer (audio)
-8. SeLayer (audio, top)
+8. BgmLayer (audio)
+9. SeLayer (audio, top)
 
 ## Edit modes (`editmodes/*.json`, bundled with the plugin)
 

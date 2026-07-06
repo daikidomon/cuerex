@@ -357,8 +357,15 @@ python scripts/edit_ops.py apply .cuerex/edit-ops.json --project .
 どのクリップ（project-config の `clips` から）かを指定し、単一ソースのプロジェクトでは
 省略します（デフォルト `"main"`）。時間はクリップローカルのソース秒数です。異なるクリップの
 セグメントを連結すると、マルチクリップのタイムラインになります（## Clip sequence 参照）。
+任意の `speed` はそのセグメントの再生速度、任意の `transition` はそのセグメントへ入る
+カット点のつなぎ方を表します。
 ```ts
-export interface KeepSegment { clipId?: string; sourceStart: number; sourceEnd: number; reason?: string }
+export type TransitionType = "crossfade" | "dipToBlack" | "dipToWhite";
+export interface Transition { type: TransitionType; duration: number }
+export interface KeepSegment {
+  clipId?: string; sourceStart: number; sourceEnd: number; reason?: string;
+  speed?: number; transition?: Transition;
+}
 export const cutData: KeepSegment[];
 ```
 
@@ -445,16 +452,17 @@ export const bgmData: Bgm[];
 
 ## レイヤー Z オーダー（背面 → 前面）
 1. CompositionLayer（`compositionData` に従って main/sub を合成、`cutData` で時間変換。**動画はミュート** — 音声は別トラック）
-2. InsertImageLayer
-3. InsertClipLayer（HyperFrames モーションクリップ、オプション）
-   （1〜3 は **VideoEffects**（`EffectLayer.tsx`）でラップされ、`effectData` の
+2. TransitionLayer（`KeepSegment.transition` によるカット点の crossfade / dip）
+3. InsertImageLayer
+4. InsertClipLayer（HyperFrames モーションクリップ、オプション）
+   （1〜4 は **VideoEffects**（`EffectLayer.tsx`）でラップされ、`effectData` の
    ズーム/揺れ/色調/オーバーレイ系エフェクトが映像スタックにのみ適用される。
    テロップには掛からない）
-4. TelopLayer
-5. SegmentTitleLayer
-6. AudioTrackLayer（選択された `audioTrack`: 外部 `audio` / `sub` / `main`、`cutData` で時間変換）
-7. BgmLayer（音声）
-8. SeLayer（音声、最前面）
+5. TelopLayer
+6. SegmentTitleLayer
+7. AudioTrackLayer（選択された `audioTrack`: 外部 `audio` / `sub` / `main`、`cutData` で時間変換）
+8. BgmLayer（音声）
+9. SeLayer（音声、最前面）
 
 ## 編集モード（`editmodes/*.json`、プラグインに同梱）
 

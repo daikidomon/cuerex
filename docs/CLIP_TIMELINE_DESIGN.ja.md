@@ -46,6 +46,8 @@ export interface KeepSegment {
   clipId: string;        // which clip (registry id); defaults to "main" if omitted
   sourceStart: number;   // seconds within that clip's file
   sourceEnd: number;
+  speed?: number;        // playback rate, default 1
+  transition?: { type: "crossfade" | "dipToBlack" | "dipToWhite"; duration: number };
   reason?: string;
 }
 export const cutData: KeepSegment[]; // edited timeline = concatenation, in order
@@ -54,6 +56,8 @@ export const cutData: KeepSegment[]; // edited timeline = concatenation, in orde
 - **後方互換:** `clipId` を持たない既存の `cutData` エントリは `clipId: "main"` として扱う。既存データはそのままレンダリングされる。
 - **連結** = クリップ A のセグメント、次にクリップ B、次にクリップ C。
 - **並べ替え / トリム / 差し替え / 挿入** = 配列の並べ替え / `sourceStart`/`sourceEnd` の変更 / `clipId` の差し替え / エントリのスプライス。
+- **速度 / トランジション** = セグメントに `speed` を設定し、入ってくる側の
+  セグメントに `transition` を設定する。
 
 ## 4. `timeline.ts` の汎化
 
@@ -119,7 +123,6 @@ export function sourceToEdited(clipId: string, t: number): number | null;
 ## 9. スコープ外（本設計）
 
 - **クリップシーケンス上のオーバーレイ/コンポーズ**（サブ PiP、クリップ単位同期）— 先送り; `compositionData` の `main` スロットが「アクティブなベースクリップ」を解決することを注記。
-- **クリップ間のトランジション**（クロスフェード/ディップ）— 将来対応; コントラクトに余地あり。
 - **クリップ単位の共通/個別テンプレートまたはフォーマット** — 現時点ではプロジェクトごとに1つのフォーマット/テンプレートセット。
 - **クリップ間のギャップ/黒画面** — 連結のみ; タイムラインにギャップなし。
 
@@ -128,7 +131,7 @@ export function sourceToEdited(clipId: string, t: number): number | null;
 - **クリップ間の解像度/fps の混在** — `objectFit: cover` + コンポジション fps の時間マッピング; アスペクト比が大きく異なる場合はレターボックス/クロップが発生することをドキュメント化する。
 - **クリップが0回使用される** — 問題なし（レジストリエントリが単に未使用）。
 - **クリップが複数回使用される** — 問題なし（複数セグメント、同一 `clipId`）。
-- **クリップ結合部での音声の連続性** — 各クリップはその範囲の音声を提供するため、ハードな結合でクリックノイズが生じることがある。（クロスフェードは将来のトランジション機能。）
+- **クリップ結合部での音声の連続性** — 各クリップはその範囲の音声を提供するため、ハードな結合でクリックノイズが生じることがある。`transition` は映像のつなぎを滑らかにするが、ソース音声はセグメント単位でカットされる。
 
 ## 11. 実装対象（後続作業用）
 

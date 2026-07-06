@@ -62,6 +62,8 @@ export interface KeepSegment {
   clipId: string;        // which clip (registry id); defaults to "main" if omitted
   sourceStart: number;   // seconds within that clip's file
   sourceEnd: number;
+  speed?: number;        // playback rate, default 1
+  transition?: { type: "crossfade" | "dipToBlack" | "dipToWhite"; duration: number };
   reason?: string;
 }
 export const cutData: KeepSegment[]; // edited timeline = concatenation, in order
@@ -72,6 +74,8 @@ export const cutData: KeepSegment[]; // edited timeline = concatenation, in orde
 - **Concatenate** = segments from clip A, then clip B, then clip C.
 - **Reorder / trim / replace / insert** = reorder array / change `sourceStart`/
   `sourceEnd` / swap `clipId` / splice an entry.
+- **Speed / transition** = set `speed` on the segment and/or `transition` on the
+  segment being entered.
 
 ## 4. `timeline.ts` generalization
 
@@ -155,7 +159,6 @@ re-render is a new `out/vN`.
 
 - **Overlay/compose over a clip sequence** (sub PiP, per-clip sync) — deferred;
   noted that compositionData's `main` slot will resolve to "the active base clip."
-- **Transitions between clips** (crossfade/dip) — future; contract leaves room.
 - **Per-clip common/style template or format** — one format/template set per
   project for now.
 - **Gaps / black between clips** — concatenation only; no timeline gaps.
@@ -167,7 +170,8 @@ re-render is a new `out/vN`.
 - **A clip used zero times** — fine (registry entry simply unused).
 - **A clip used multiple times** — fine (multiple segments, same `clipId`).
 - **Audio continuity across clip joins** — each clip contributes its own audio
-  for its range; a hard join can click. (Crossfade is a future transition.)
+  for its range; a hard join can click. `transition` can smooth the video cut,
+  but source audio remains cut per segment.
 
 ## 11. Implementation surface (for later)
 

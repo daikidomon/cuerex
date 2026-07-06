@@ -79,6 +79,14 @@ export interface Telop {
 }
 
 // --- Cut (kept segments, source-time) --------------------------------------
+/** Transition INTO a segment from the previous one, anchored at the cut. */
+export type TransitionType = "crossfade" | "dipToBlack" | "dipToWhite";
+
+export interface Transition {
+  type: TransitionType;
+  duration: number; // seconds
+}
+
 export interface KeepSegment {
   clipId?: string;
   sourceStart: number;
@@ -89,6 +97,8 @@ export interface KeepSegment {
    * Edited duration of the segment = (sourceEnd - sourceStart) / speed.
    */
   speed?: number;
+  /** Transition from the previous segment into this one (editor extension). */
+  transition?: Transition;
 }
 
 // --- Composition (which source, in what box, over time) --------------------

@@ -4,6 +4,6 @@
   "description": "Turn a raw talking-head video into a finished MP4 through 8 chained, data-driven skills. Skills produce TypeScript data files that a Remotion project composites at render time — the source video is never mutated, so every step is re-doable.",
   "author": {
     "name": "Cuerex",
-    "email": "daiki.domon@todoonada.co.jp"
+    "email": "44322855+daikidomon@users.noreply.github.com"
   }
 }

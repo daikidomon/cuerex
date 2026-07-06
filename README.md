@@ -90,10 +90,9 @@ Drive the whole thing from Claude Code by running the skills in order. Hand Clau
 your raw video and:
 
 ```text
-/cuerex-init            # answer the hearing: format, name, source path, language, diarization
+/cuerex-init            # hearing: common template, style template, name, source path, language, diarization
 /cuerex-transcribe      # → transcript.json
 /cuerex-transcript-fix  # → transcript_fixed.json (+ grows typo_dict.json)
-/cuerex-watch           # optional → work/watch/ (Claude watches the footage: keyframe grids + cut findings)
 /cuerex-cut             # → src/data/cutData.ts
 /cuerex-subtitles       # → src/data/telopData.ts (+ segmentTitleData.ts)
 /cuerex-image-gen       # → src/data/insertImageData.ts (+ public/images/)
@@ -102,6 +101,9 @@ your raw video and:
 /cuerex-effects         # optional → src/data/effectData.ts (zoom/shake/集中線...)
 /cuerex-render          # npm run dev (Studio) / render → versioned out/vN/final_vN.mp4
 ```
+
+Generated Remotion projects are written under `projects/<projectName>/`; large
+local media and analysis work products inside those projects are ignored by Git.
 
 Each step writes a data file you can inspect/tweak before moving on. Re-run any
 step anytime — it just rewrites its data file. Per-step details (exact commands,

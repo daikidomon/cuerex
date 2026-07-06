@@ -62,18 +62,20 @@ this skill the Remotion project is ready to receive data from later skills.
      `${CLAUDE_PLUGIN_ROOT}/presets/*.json` preset fits exactly, it can still be
      used as a combined preset. Prefer the new common/style split for new
      projects.
-   - **Project name** — used as the output directory name.
+   - **Project name** — used as the directory name under the generated project
+     root `projects/`.
    - **Language** — e.g. `ja`, `en` (BCP-47-ish code used by Whisper).
    - **Speaker diarization?** — yes/no. If yes, transcription uses the
      AssemblyAI path; if no, local faster-whisper.
 
-2. **Create the project directory** next to the user's chosen location, e.g.
-   `<projectName>/`, and copy the template into it:
+2. **Create the project directory** under the generated project root, e.g.
+   `projects/<projectName>/`, and copy the template into it:
    ```bash
-   cp -R "${CLAUDE_PLUGIN_ROOT}/templates/remotion/." "<projectName>/"
+   mkdir -p "projects/<projectName>"
+   cp -R "${CLAUDE_PLUGIN_ROOT}/templates/remotion/." "projects/<projectName>/"
    ```
 
-3. **Write `<projectName>/project-config.json`** by merging the chosen edit mode,
+3. **Write `projects/<projectName>/project-config.json`** by merging the chosen edit mode,
    common template, style template, and hearing answers. Merge in this order:
    template defaults → common template → style template → explicit user/project
    overrides. Copy `format`/`fps` from the common template; merge `theme` and
@@ -134,18 +136,18 @@ this skill the Remotion project is ready to receive data from later skills.
    `preset` is accepted as a legacy combined-preset id, and `modeParams` is
    accepted only as a legacy alias for `composer.params`.
 
-4. **Place the source media** under `<projectName>/public/source/` (copy, never
+4. **Place the source media** under `projects/<projectName>/public/source/` (copy, never
    move — originals must stay untouched). Use one filename per slot, matching the
    `sources` paths written above. **Rotation-bake each video** (iPhone footage
    often has `rotation=-90`) so cropping/objectFit behaves:
    ```bash
-   mkdir -p "<projectName>/public/source"
+   mkdir -p "projects/<projectName>/public/source"
    # main (e.g. screen recording) — bake rotation:
-   ffmpeg -i "<mainPath>" -c:a copy "<projectName>/public/source/main.mp4"
+   ffmpeg -i "<mainPath>" -c:a copy "projects/<projectName>/public/source/main.mp4"
    # sub (e.g. performer/narration cam or second camera), only for compose:
-   ffmpeg -i "<subPath>"  -c:a copy "<projectName>/public/source/sub.mp4"
+   ffmpeg -i "<subPath>"  -c:a copy "projects/<projectName>/public/source/sub.mp4"
    # external audio, only if provided:
-   cp "<audioPath>" "<projectName>/public/source/narration.wav"
+   cp "<audioPath>" "projects/<projectName>/public/source/narration.wav"
    ```
    (For `solo`, place just the one video as `main.mp4`.)
 
@@ -154,14 +156,14 @@ this skill the Remotion project is ready to receive data from later skills.
    ```bash
    for c in 001 002 003 ...; do
      ffmpeg -i "<clip_$c_path>" -c:v libx264 -crf 18 -preset veryfast \
-       -c:a aac -b:a 192k "<projectName>/public/source/$c.mp4"
+       -c:a aac -b:a 192k "projects/<projectName>/public/source/$c.mp4"
    done
    ```
    (Re-encoding bakes the rotation so vertical iPhone clips display upright.)
 
 5. **Install dependencies**:
    ```bash
-   cd "<projectName>" && npm install
+   cd "projects/<projectName>" && npm install
    ```
 
 6. Confirm the template scaffolding exists: `src/index.ts`, `src/Root.tsx`,
@@ -174,8 +176,8 @@ this skill the Remotion project is ready to receive data from later skills.
 
 ## Output
 - A fully scaffolded Remotion project directory.
-- `<projectName>/project-config.json`.
-- `<projectName>/public/source/input.mp4`.
+- `projects/<projectName>/project-config.json`.
+- `projects/<projectName>/public/source/input.mp4`.
 - Installed `node_modules`.
 
 ## Next step

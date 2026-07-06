@@ -88,7 +88,6 @@ Remotion テンプレートの複製ではなく、`presets/common/*.json`、
 /cuerex-init            # ヒアリング: 共通テンプレート, 個別テンプレート, 名前, 素材パス, 言語, 話者分離
 /cuerex-transcribe      # → transcript.json
 /cuerex-transcript-fix  # → transcript_fixed.json（+ typo_dict.json を成長）
-/cuerex-watch           # 任意 → work/watch/（Claude が素材を視聴: キーフレームグリッド + カット所見）
 /cuerex-cut             # → src/data/cutData.ts
 /cuerex-subtitles       # → src/data/telopData.ts（+ segmentTitleData.ts）
 /cuerex-image-gen       # → src/data/insertImageData.ts（+ public/images/）
@@ -97,6 +96,9 @@ Remotion テンプレートの複製ではなく、`presets/common/*.json`、
 /cuerex-effects         # 任意 → src/data/effectData.ts（ズーム/揺れ/集中線...）
 /cuerex-render          # npm run dev（Studio）/ レンダリング → out/vN/final_vN.mp4
 ```
+
+生成された Remotion プロジェクトは `projects/<projectName>/` に置きます。その中の
+大きなローカル素材や解析用の作業ファイルは Git 管理から外します。
 
 各ステップは確認・調整できるデータファイルを書き出します。いつでも再実行でき、
 その場合はデータファイルが書き直されるだけです。各ステップの詳細（厳密なコマンド・

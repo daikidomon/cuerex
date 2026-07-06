@@ -93,6 +93,7 @@ your raw video and:
 /cuerex-init            # hearing: common template, style template, name, source path, language, diarization
 /cuerex-transcribe      # → transcript.json
 /cuerex-transcript-fix  # → transcript_fixed.json (+ grows typo_dict.json)
+/cuerex-watch           # optional → work/watch/ (Claude watches the footage: keyframe grids + cut findings)
 /cuerex-cut             # → src/data/cutData.ts
 /cuerex-subtitles       # → src/data/telopData.ts (+ segmentTitleData.ts)
 /cuerex-image-gen       # → src/data/insertImageData.ts (+ public/images/)

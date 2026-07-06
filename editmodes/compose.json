@@ -1,11 +1,18 @@
 {
   "id": "compose",
-  "label": "2画面合成（メイン＋サブ＋音声）",
-  "description": "Composite a main video full-frame with a sub video as a persistent picture-in-picture. Audio comes from a single chosen track (an external narration file, or the sub/main video's own audio). The judgment-free foundation mode.",
+  "label": "Composer（複数ソース合成）",
+  "description": "Compose multiple synchronized sources through a Composer template. The default fixed-pip template renders main full-frame with sub as picture-in-picture; richer templates such as dualcam-basic or vlog generate different compositionData over the same renderer contract.",
   "requires": ["main"],
   "optional": ["sub", "audio"],
   "audioTrack": "audio",
   "decisionSkill": "cuerex-compose",
+  "composer": {
+    "template": "fixed-pip",
+    "templates": ["fixed-pip", "dualcam-basic", "screencast", "vlog", "interview"],
+    "params": {
+      "pip": { "position": "bottomRight", "widthPct": 0.28 }
+    }
+  },
   "params": {
     "pip": { "position": "bottomRight", "widthPct": 0.28 }
   }

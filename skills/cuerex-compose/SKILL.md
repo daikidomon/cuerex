@@ -1,37 +1,56 @@
 ---
 name: cuerex-compose
-description: Use for a Cuerex project whose editMode is "compose" — composite a main video (e.g. a screen recording) with a sub video as a persistent picture-in-picture, plus a single audio track. Generates src/data/compositionData.ts. Runs after /cuerex-cut. Triggers on "compose the two videos", "lay out the screen and facecam", "make the picture-in-picture".
+description: Use for a Cuerex project whose editMode is "compose" — generate src/data/compositionData.ts from a Composer template. Composer is the abstract multi-source layout engine; templates such as fixed-pip, dualcam-basic, screencast, vlog, or interview decide the first-draft layout. Runs after /cuerex-cut. Triggers on "compose the videos", "lay out the cameras", "make the picture-in-picture", "dual cam", "vlog layout".
 ---
 
 # cuerex-compose
 
 ## Purpose
-Produce `src/data/compositionData.ts` for the **compose** edit mode: the main
-video fills the frame and the sub video sits as a persistent picture-in-picture
-(pip). This Phase-1 mode makes no shot/edit judgments — it emits a single
-full-duration layout. Later edit modes (screencast, vlog) replace this generator
-but write the same `compositionData` contract.
+Produce `src/data/compositionData.ts` for the **compose** edit mode.
 
-Typical use: **`main` = a screen recording**, **`sub` = a performer video that
-also carries the narration** (so `audioTrack` is `"sub"`). The presenter shows as
-a corner pip over the screen, and their voice is the soundtrack.
+`compose` is the **Composer core**: it knows how multiple synchronized sources
+are placed over time. Specific editorial behavior is selected by
+`project-config.json.composer.template`, not by creating a new edit mode for
+every use case.
+
+Typical templates:
+- `fixed-pip` — main full-frame, sub as persistent picture-in-picture.
+- `dualcam-basic` — main camera stays primary; sub can be shown as pip,
+  full-screen, split-screen, or hidden in selected intervals.
+- `screencast` — screen/main plus presenter/sub.
+- `vlog` — a concrete Composer template for vlog-style A/B camera or context
+  cutaways; it is not a core engine feature.
+- `interview` — alternating or split source layouts for interview-like footage.
 
 ## Inputs
 - `project-config.json` — `editMode` must be `"compose"`; reads `sources`
-  (`main`, `sub`), `modeParams.pip`, `audioTrack`.
+  (`main`, `sub`), `composer.template`, `composer.params.pip`,
+  legacy `modeParams.pip`, and `audioTrack`.
 - `src/data/cutData.ts` — to compute the edited-timeline duration.
 
 ## Steps
 1. **Read `project-config.json`.** Confirm `editMode: "compose"` and that
-   `sources.main` (and usually `sources.sub`) are set. Note `modeParams.pip`
-   (position + widthPct) if present.
+   `sources.main` (and usually `sources.sub`) are set.
+   - Resolve the template from `composer.template`; default to `fixed-pip`.
+   - Resolve pip settings from `composer.params.pip`, falling back to legacy
+     `modeParams.pip`.
 
 2. **Compute the edited duration.** Sum the kept segments in `src/data/cutData.ts`:
    `editedDuration = Σ (sourceEnd − sourceStart)`. (The renderer also clamps to
    the real timeline, so an over-estimate is safe — but compute it for clarity.)
 
-3. **Write `src/data/compositionData.ts`** — one full-duration segment with the
-   main full and the sub as a pip. If `sources.sub` is absent, emit main-only.
+3. **Choose the Composer template behavior.**
+   - `fixed-pip`: emit one full-duration segment with main full + sub pip.
+   - `dualcam-basic`: if the user supplied camera-switch timing, emit multiple
+     segments (`main` full, `sub` pip, `sub` full, split, or main-only). If not,
+     start with the same safe default as `fixed-pip`.
+   - `screencast`, `vlog`, `interview`: treat these as first-draft templates
+     over the same contract. Use any user-provided timing or editing intent; if
+     none exists, fall back to a conservative fixed-pip draft.
+   - If `sources.sub` is absent, emit main-only regardless of template.
+
+4. **Write `src/data/compositionData.ts`** conforming to the shared Composer
+   contract. Example for `fixed-pip`:
    ```ts
    import type { CompositionSegment } from "...";
    export const compositionData: CompositionSegment[] = [
@@ -57,23 +76,31 @@ a corner pip over the screen, and their voice is the soundtrack.
    }
    export interface CompositionSegment { id: string; start: number; end: number; regions: Region[] }
    ```
-   - Pip geometry (position/size) comes from `modeParams.pip` at render time —
-     do **not** hard-code a `rect` unless the user wants a specific spot.
+   - Pip geometry (position/size) comes from `composer.params.pip` at render
+     time. Legacy `modeParams.pip` is also accepted; do **not** hard-code a
+     `rect` unless the user wants a specific spot.
    - The pip corner should avoid the caption band: default `bottomRight` for
      16:9, `topRight` for 9:16 (the renderer already honors `theme.safeArea`).
+   - For template-specific sections, represent each change as another
+     `CompositionSegment`; do not add a new renderer branch unless the existing
+     contract cannot express the layout.
 
-4. **Times are edited-timeline seconds.** No source→edited mapping needed here —
+5. **Times are edited-timeline seconds.** No source→edited mapping needed here —
    the single segment spans the whole timeline; the renderer maps back to each
    source via `cutData` and `sync` offsets.
 
 ## Output
-- `src/data/compositionData.ts` (one segment: main full + sub pip).
+- `src/data/compositionData.ts` (one or more Composer layout segments).
 
 ## Notes
-- This mode is intentionally judgment-free. To move the pip, change
-  `project-config.json.modeParams.pip` (no re-cut needed) and re-render.
-- Per-moment changes ("at 1:23 show the sub full-screen") are the job of the
-  `cuerex-editor` refinement layer, not this skill.
+- Composer templates are editorial recipes, not separate edit modes. Do not add
+  `editMode: "vlog"` or `editMode: "dualcam"` for these; use
+  `editMode: "compose"` plus `composer.template`.
+- To move the pip globally, change `project-config.json.composer.params.pip`
+  (or legacy `modeParams.pip`) and re-render.
+- Per-moment refinements ("at 1:23 show the sub full-screen") should be
+  expressed as additional `compositionData` segments and can later be patched by
+  the editor layer.
 
 ## Next step
 Run `/cuerex-subtitles` to add captions, then `/cuerex-render`.

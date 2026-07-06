@@ -46,7 +46,7 @@ function regionOffset(r: Region): number {
 }
 
 function pipRect(): Rect {
-  const { position, widthPct } = resolved.modeParams.pip;
+  const { position, widthPct } = resolved.composer.params.pip;
   const { safeArea } = resolved.theme;
   const margin = 0.03;
   // Height that keeps a 16:9 pip box given the frame's own aspect.

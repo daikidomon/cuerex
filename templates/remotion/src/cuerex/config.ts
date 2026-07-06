@@ -7,7 +7,7 @@ export type VideoFormat = "16:9" | "9:16" | "1:1";
 export type TelopPosition = "center" | "lowerThird";
 
 /** Scene-header (segment title) visual style. */
-export type SegmentHeaderStyle = "bar" | "chip" | "pill" | "terminal";
+export type SegmentHeaderStyle = "bar" | "chip" | "pill" | "terminal" | "eraYellow";
 
 /** Fractions of the composition height kept clear of platform UI (0..1). */
 export interface SafeArea {
@@ -15,12 +15,14 @@ export interface SafeArea {
   bottom: number;
 }
 
-/** Display defaults injected by a preset (see ../../presets/). */
+/** Display defaults injected by common/style templates (see ../../presets/). */
 export interface Theme {
   telopDefaultTemplate: TelopTemplate;
   telopDefaultAnimation: TelopAnimation;
   telopFontScale: number; // multiplier on the base caption font size
   telopPosition: TelopPosition;
+  telopY?: number; // optional absolute center position, as a fraction of height
+  telopMaxWidthPct?: number; // optional caption max width, as a fraction of width
   safeArea: SafeArea;
   segmentHeader: { style: SegmentHeaderStyle }; // per-scene top label style
 }
@@ -31,10 +33,18 @@ export interface Theme {
 export type EditMode = "solo" | "compose";
 export type AudioTrack = "main" | "sub" | "audio";
 export type PipPosition = "topRight" | "bottomRight" | "topLeft" | "bottomLeft";
+export type ComposerTemplate =
+  | "none"
+  | "fixed-pip"
+  | "dualcam-basic"
+  | "screencast"
+  | "vlog"
+  | "interview"
+  | (string & {});
 
 export interface Sources {
   main: string; // 動画1 — required
-  sub?: string; // 動画2 — optional (compose)
+  sub?: string; // 動画2 — optional (Composer templates)
   audio?: string; // 音声 — optional external track
 }
 /** A base-timeline clip (the base track is an ordered sequence of clips). */
@@ -52,9 +62,19 @@ export interface PipParams {
   position: PipPosition;
   widthPct: number; // pip width as a fraction of composition width
 }
-export interface ModeParams {
+export interface ComposerParams {
   pip: PipParams;
+  [key: string]: unknown;
 }
+export interface ComposerParamsInput {
+  pip?: Partial<PipParams>;
+  [key: string]: unknown;
+}
+export interface ComposerConfig {
+  template?: ComposerTemplate;
+  params?: ComposerParamsInput;
+}
+export type ModeParams = ComposerParams;
 
 export interface ProjectConfig {
   projectName: string;
@@ -71,9 +91,12 @@ export interface ProjectConfig {
   sourceVideo?: string; // legacy => sources.main, editMode "solo"
   sync?: Partial<SyncOffsets>;
   audioTrack?: AudioTrack;
-  modeParams?: { pip?: Partial<PipParams> };
+  composer?: ComposerConfig;
+  modeParams?: { pip?: Partial<PipParams> }; // legacy composer params
 
-  // Preset-injected display defaults (see ../../presets/).
+  // Template-injected display defaults (see ../../presets/).
+  commonTemplate?: string; // platform/layout template (new)
+  styleTemplate?: string; // content/style template (new)
   preset?: string;
   theme?: Partial<Theme>;
   pacing?: { maxTelopChars?: number };
@@ -98,8 +121,9 @@ const format = FORMAT_PRESETS[projectConfig.format];
 export const isPortrait = format.height > format.width;
 
 /**
- * Fallback theme when no preset set one (or only set some keys). Reproduces the
- * pre-preset behavior so a project with no `theme` still renders the same.
+ * Fallback theme when no common/style template set one (or only set some keys).
+ * Reproduces the pre-template behavior so a project with no `theme` still
+ * renders the same.
  */
 const DEFAULT_THEME: Theme = {
   telopDefaultTemplate: "whiteBlue",
@@ -149,9 +173,27 @@ const DEFAULT_PIP: PipParams = {
   position: isPortrait ? "topRight" : "bottomRight",
   widthPct: 0.28,
 };
-const modeParams: ModeParams = {
-  pip: { ...DEFAULT_PIP, ...(projectConfig.modeParams?.pip ?? {}) },
+
+const composerTemplate: ComposerTemplate =
+  projectConfig.composer?.template ?? (editMode === "compose" ? "fixed-pip" : "none");
+
+const composerParams: ComposerParams = {
+  ...(projectConfig.composer?.params ?? {}),
+  pip: {
+    ...DEFAULT_PIP,
+    ...(projectConfig.modeParams?.pip ?? {}),
+    ...(projectConfig.composer?.params?.pip ?? {}),
+  },
 };
+
+const composer: { template: ComposerTemplate; params: ComposerParams } = {
+  template: composerTemplate,
+  params: composerParams,
+};
+
+// Legacy alias. Existing render code and projects can keep referring to
+// `modeParams.pip`; new config should write `composer.params.pip`.
+const modeParams: ModeParams = composer.params;
 
 /** Resolved render dimensions/fps + theme + source model for the active project. */
 export const resolved: {
@@ -165,6 +207,7 @@ export const resolved: {
   clips: Clip[];
   sync: SyncOffsets;
   audioTrack: AudioTrack;
+  composer: { template: ComposerTemplate; params: ComposerParams };
   modeParams: ModeParams;
 } = {
   width: format.width,
@@ -177,6 +220,7 @@ export const resolved: {
   clips,
   sync,
   audioTrack,
+  composer,
   modeParams,
 };
 
@@ -191,8 +235,8 @@ export function clipPathById(id: string): string {
 }
 
 /**
- * Base font size scaled to the composition (and the preset's font scale). Telop
- * templates derive sizes from this so the same data renders sensibly across
- * formats.
+ * Base font size scaled to the composition (and the active template font scale).
+ * Telop templates derive sizes from this so the same data renders sensibly
+ * across formats.
  */
 export const baseFontSize = Math.round(resolved.height * 0.06 * theme.telopFontScale);
